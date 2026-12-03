@@ -1,0 +1,12 @@
+[project]
+name = "emprestai"
+version = "0.1.0"
+description = "Controle de empréstimo de equipamentos compartilhados"
+readme = "README.md"
+authors = [
+    { name = "Murilo Maciel Rodrigues", email = "murilomacielbr@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "django>=6.1.4",
+]
