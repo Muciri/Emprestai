@@ -36,6 +36,17 @@ O sistema tem três tipos de usuário: o **solicitante**, que pede e devolve equ
 10. Como administrador, quero ver um relatório dos empréstimos em atraso e dos equipamentos mais usados, para cobrar devoluções e decidir o que repor.
     - **Critério:** o relatório pode ser filtrado por categoria e por período.
 
+## Qualidade
+
+Cada integrante instala os hooks uma vez:
+
+```sh
+uv sync
+uv run pre-commit install --install-hooks
+```
+
+O `pip-audit` lê o `pyproject.toml` (argumento `.`), como no exemplo da especificação. É o caminho mais simples, sem arquivo gerado para manter. Em troca, ele audita as faixas declaradas, e não as versões exatas do `uv.lock`.
+
 ## Integrantes
 
 - Francisco Viana Maia Neto ([franciscovmn](https://github.com/franciscovmn))
