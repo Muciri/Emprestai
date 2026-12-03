@@ -38,5 +38,5 @@ O sistema tem três tipos de usuário: o **solicitante**, que pede e devolve equ
 
 ## Integrantes
 
-- Francisco Viana Maia Neto
-- Murilo Maciel Rodrigues
+- Francisco Viana Maia Neto ([franciscovmn](https://github.com/franciscovmn))
+- Murilo Maciel Rodrigues ([Muciri](https://github.com/Muciri))
