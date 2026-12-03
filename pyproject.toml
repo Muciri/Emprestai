@@ -1,7 +1,7 @@
 [project]
 name = "emprestai"
 version = "0.1.0"
-description = "Add your description here"
+description = "Controle de empréstimo de equipamentos compartilhados"
 readme = "README.md"
 authors = [
     { name = "Murilo Maciel Rodrigues", email = "murilomacielbr@gmail.com" }
@@ -10,10 +10,3 @@ requires-python = ">=3.13"
 dependencies = [
     "django>=6.1.4",
 ]
-
-[project.scripts]
-emprestai = "emprestai:main"
-
-[build-system]
-requires = ["uv_build>=0.13.10,<0.14.0"]
-build-backend = "uv_build"
