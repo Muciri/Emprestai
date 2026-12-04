@@ -11,3 +11,10 @@ Prompt:
 > que cada hook faz.
 
 Resultado: aceito como veio.
+
+## 2026-12-03 - Francisco - Claude Code - pipeline
+
+Prompt:
+> crie o pipeline da etapa 4, numa branch nova, sem commitar
+
+Resultado: aceito como veio.
