@@ -155,3 +155,27 @@ def negar_pedido(request, pk):
     except ValidationError as erro:
         messages.error(request, erro.messages[0])
     return redirect("pedidos_pendentes")
+
+
+@perfil(Usuario.Tipo.GESTOR)
+def emprestimos_aprovados(request):
+    emprestimos = (
+        Emprestimo.objects.filter(status=Emprestimo.Status.APROVADO)
+        .select_related("solicitante", "equipamento__categoria")
+        .order_by("data_solicitacao")
+    )
+    return render(
+        request, "acervo/emprestimos_aprovados.html", {"emprestimos": emprestimos}
+    )
+
+
+@perfil(Usuario.Tipo.GESTOR)
+@require_POST
+def registrar_entrega(request, pk):
+    emprestimo = get_object_or_404(Emprestimo, pk=pk)
+    try:
+        emprestimo.registrar_entrega()
+        messages.success(request, f"Entrega de {emprestimo.equipamento} registrada.")
+    except ValidationError as erro:
+        messages.error(request, erro.messages[0])
+    return redirect("emprestimos_aprovados")

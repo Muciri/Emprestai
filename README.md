@@ -40,8 +40,8 @@ As histórias vêm da [proposta aprovada](https://docs.google.com/document/d/1eQ
 
 ### Situação
 
-- Implementadas: 1, 2, 3, 4, 5 e 9
-- Ainda não implementadas, em desenvolvimento: 6, 7, 8 e 10
+- Implementadas: 1, 2, 3, 4, 5, 6 e 9
+- Ainda não implementadas, em desenvolvimento: 7, 8 e 10
 
 ### Demonstração
 
@@ -69,6 +69,7 @@ Cada pessoa entra em `/entrar/` e vê no menu só as telas do seu perfil. Uma te
 | Solicitante | Equipamentos disponíveis, com filtro por categoria e período e o link "Pedir" | `/disponiveis/` | 1 e 2 |
 | Solicitante | Meus empréstimos, com os atrasados destacados e o cancelamento | `/meus-emprestimos/` | 3 e 4 |
 | Gestor do acervo | Pedidos pendentes, com ações para aprovar ou negar | `/pedidos-pendentes/` | 5 |
+| Gestor do acervo | Empréstimos aprovados, com registro da entrega | `/emprestimos-aprovados/` | 6 |
 | Administrador | Categorias, com o prazo máximo e o limite de itens de cada uma | `/categorias/` | 9 |
 
 ## Recusas
@@ -77,7 +78,7 @@ Cada pessoa entra em `/entrar/` e vê no menu só as telas do seu perfil. Uma te
 |---|---|---|---|
 | 2 | Pedido de um equipamento emprestado, reservado ou em manutenção em algum dia do período | `Emprestimo.clean()`, que usa `Equipamento.objects.disponiveis()`, em `acervo/models.py` | `acervo/tests/unit/test_pedido.py` e `acervo/tests/integration/test_pedido.py` |
 | 5 | Aprovação para quem tem devolução em atraso | `Emprestimo.aprovar()`, que consulta `Emprestimo.objects.atrasados()`, em `acervo/models.py` | `acervo/tests/unit/test_decisao_pedido.py` e `acervo/tests/integration/test_pedidos_pendentes.py` |
-| 6 | Entrega acima do limite de itens da categoria | a fazer | a fazer |
+| 6 | Entrega acima do limite de itens por solicitante registrado no pedido | `Emprestimo.registrar_entrega()`, em `acervo/models.py` | `acervo/tests/unit/test_entrega.py` e `acervo/tests/integration/test_entrega.py` |
 
 Na história 2, o pedido pendente já reserva o equipamento, e a mensagem diz o motivo da recusa: fora de uso, em manutenção, ou já emprestado ou reservado. O mesmo `clean()` também recusa retirada antes de hoje e período maior que o prazo máximo da categoria.
 
