@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+
+{% block conteudo %}
+  <h1>Olá, {{ user.get_full_name|default:user.username }}</h1>
+  <p>Você entrou como {{ user.get_tipo_display|lower }}.</p>
+{% endblock %}

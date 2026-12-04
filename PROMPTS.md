@@ -52,3 +52,12 @@ Prompt:
 > unitários.
 
 Resultado: aceito como veio.
+
+## 2026-12-04 - Francisco - Claude Code - etapa 7, base de login e perfis
+
+Prompt:
+> o proximo passo hoje é fazer a etapa 7 "Historias 9 e 1 a 4"
+
+Respostas às perguntas do assistente: pedido pendente reserva o equipamento; a base de login e perfis fica comigo, no primeiro PR. Plano em `docs/etapa-7-francisco.md`.
+
+Resultado: aceito como veio.
