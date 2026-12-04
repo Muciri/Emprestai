@@ -4,4 +4,7 @@ from acervo import views
 
 urlpatterns = [
     path("", views.inicio, name="inicio"),
+    path("categorias/", views.categorias, name="categorias"),
+    path("categorias/nova/", views.categoria_form, name="categoria_nova"),
+    path("categorias/<int:pk>/", views.categoria_form, name="categoria_editar"),
 ]

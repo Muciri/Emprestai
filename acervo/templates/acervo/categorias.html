@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block titulo %}Categorias | Emprestaí{% endblock %}
+
+{% block conteudo %}
+  <h1>Categorias</h1>
+  <p><a href="{% url 'categoria_nova' %}">Nova categoria</a></p>
+  <table>
+    <thead>
+      <tr>
+        <th>Categoria</th>
+        <th>Prazo máximo</th>
+        <th>Limite por solicitante</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for categoria in categorias %}
+        <tr>
+          <td>{{ categoria.nome }}</td>
+          <td>{{ categoria.prazo_maximo_dias }} dia{{ categoria.prazo_maximo_dias|pluralize }}</td>
+          <td>{{ categoria.limite_itens }} ite{{ categoria.limite_itens|pluralize:"m,ns" }}</td>
+          <td><a href="{% url 'categoria_editar' categoria.pk %}">Alterar regras</a></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4">Nenhuma categoria cadastrada.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

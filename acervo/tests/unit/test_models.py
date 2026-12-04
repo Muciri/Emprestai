@@ -59,6 +59,14 @@ class ModelsTests(TestCase):
         self.assertEqual(emprestimo.prazo_maximo_aplicado, 7)
         self.assertEqual(emprestimo.limite_itens_aplicado, 2)
 
+    def test_pedido_le_a_categoria_do_banco(self):
+        Categoria.objects.filter(pk=self.categoria.pk).update(prazo_maximo_dias=3)
+
+        emprestimo = self.emprestimo()
+        emprestimo.save()
+
+        self.assertEqual(emprestimo.prazo_maximo_aplicado, 3)
+
     def test_devolucao_no_mesmo_dia_e_aceita(self):
         dia = date(2026, 12, 10)
         self.emprestimo(dia, dia).full_clean(exclude=["aprovado_por"])

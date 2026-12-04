@@ -61,3 +61,14 @@ Prompt:
 Respostas às perguntas do assistente: pedido pendente reserva o equipamento; a base de login e perfis fica comigo, no primeiro PR. Plano em `docs/etapa-7-francisco.md`.
 
 Resultado: aceito como veio.
+
+## 2026-12-04 - Francisco - Claude Code - história 9, regras da categoria
+
+Prompt:
+> faça a história 9 numa branch nova, sem commitar. O administrador lista as
+> categorias, cria novas e altera o prazo máximo e o limite de itens de cada uma,
+> numa tela só dele, com link no menu. A alteração vale só para os pedidos feitos
+> depois dela. Escreva testes unitários do formulário e testes de integração do
+> critério e do acesso negado aos outros perfis, conferindo a resposta e o banco.
+
+Resultado: aceito como veio.

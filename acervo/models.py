@@ -81,7 +81,8 @@ class Emprestimo(models.Model):
     def save(self, *args, **kwargs):
         # as regras ficam congeladas no pedido: mudar a categoria não o afeta
         if self._state.adding:
-            categoria = self.equipamento.categoria
+            # lida do banco: a categoria em memória pode estar desatualizada
+            categoria = Categoria.objects.get(pk=self.equipamento.categoria_id)
             self.prazo_maximo_aplicado = categoria.prazo_maximo_dias
             self.limite_itens_aplicado = categoria.limite_itens
         super().save(*args, **kwargs)
