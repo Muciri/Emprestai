@@ -1,4 +1,5 @@
 from django.contrib.auth.models import AbstractUser
+from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models
 from django.db.models import Q
@@ -107,6 +108,45 @@ class Emprestimo(models.Model):
 
     def __str__(self):
         return f"{self.equipamento} para {self.solicitante}"
+
+    def clean(self):
+        retirada = self.data_retirada_prevista
+        devolucao = self.data_devolucao_prevista
+        # só o pedido novo é conferido; datas invertidas ficam para a constraint
+        if not (self._state.adding and self.equipamento_id and retirada and devolucao):
+            return
+        if devolucao < retirada:
+            return
+
+        if retirada < timezone.localdate():
+            raise ValidationError(
+                {"data_retirada_prevista": "A retirada não pode ser antes de hoje."}
+            )
+
+        categoria = Categoria.objects.get(pk=self.equipamento.categoria_id)
+        if (devolucao - retirada).days > categoria.prazo_maximo_dias:
+            raise ValidationError(
+                {
+                    "data_devolucao_prevista": (
+                        f"O prazo máximo para {categoria} é de "
+                        f"{categoria.prazo_maximo_dias} dias."
+                    )
+                }
+            )
+
+        disponivel = Equipamento.objects.disponiveis(retirada, devolucao)
+        if not disponivel.filter(pk=self.equipamento_id).exists():
+            raise ValidationError(
+                f"{self.equipamento} não pode ser pedido nesse período: "
+                f"{self.motivo_indisponivel()}."
+            )
+
+    def motivo_indisponivel(self):
+        if self.equipamento.fora_de_uso:
+            return "está fora de uso"
+        if self.equipamento.manutencoes.filter(data_fim__isnull=True).exists():
+            return "está em manutenção"
+        return "já está emprestado ou reservado em algum dia do período"
 
     def save(self, *args, **kwargs):
         # as regras ficam congeladas no pedido: mudar a categoria não o afeta

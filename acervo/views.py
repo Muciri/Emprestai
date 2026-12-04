@@ -5,8 +5,8 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404, redirect, render
 
-from acervo.forms import CategoriaForm, DisponiveisForm
-from acervo.models import Categoria, Equipamento, Usuario
+from acervo.forms import CategoriaForm, DisponiveisForm, PedidoForm
+from acervo.models import Categoria, Emprestimo, Equipamento, Usuario
 
 
 def perfil(*tipos):
@@ -71,4 +71,30 @@ def disponiveis(request):
             "form": form,
             "equipamentos": equipamentos.order_by("categoria__nome", "nome"),
         },
+    )
+
+
+@perfil(Usuario.Tipo.SOLICITANTE)
+def pedir(request, pk):
+    equipamento = get_object_or_404(
+        Equipamento.objects.select_related("categoria"), pk=pk
+    )
+    pedido = Emprestimo(solicitante=request.user, equipamento=equipamento)
+    form = PedidoForm(
+        request.POST or None,
+        instance=pedido,
+        initial={
+            "data_retirada_prevista": request.GET.get("retirada"),
+            "data_devolucao_prevista": request.GET.get("devolucao"),
+        },
+    )
+    if form.is_valid():
+        form.save()
+        messages.success(
+            request,
+            f"Pedido de {equipamento} enviado. Ele fica pendente até o gestor aprovar.",
+        )
+        return redirect("disponiveis")
+    return render(
+        request, "acervo/pedir.html", {"form": form, "equipamento": equipamento}
     )

@@ -8,4 +8,5 @@ urlpatterns = [
     path("categorias/nova/", views.categoria_form, name="categoria_nova"),
     path("categorias/<int:pk>/", views.categoria_form, name="categoria_editar"),
     path("disponiveis/", views.disponiveis, name="disponiveis"),
+    path("equipamentos/<int:pk>/pedir/", views.pedir, name="pedir"),
 ]

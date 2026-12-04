@@ -90,3 +90,21 @@ Prompt:
 > perfis, conferindo a resposta. Depois me explique o que mudou.
 
 Resultado: aceito com ajustes: o link Pedir ficou para a história 2, que cria a tela de pedido.
+
+## 2026-12-04 - Francisco - Claude Code - história 2, pedido de empréstimo
+
+Prompt:
+> Faça a história 2 numa branch nova feat/pedido, sem commitar. O solicitante pede
+> o empréstimo de um equipamento informando as datas de retirada e de devolução, a
+> partir do link "Pedir" em cada item da tela de disponíveis, com o equipamento e o
+> período já preenchidos. As regras ficam no clean() do model Emprestimo: recusar
+> quando o equipamento não está disponível em algum dia do período
+> (reaproveitando Equipamento.objects.disponiveis), quando a retirada é antes de
+> hoje e quando o período passa do prazo máximo da categoria. A mensagem de recusa
+> diz o motivo ao solicitante. O pedido nasce pendente. Escreva testes unitários de
+> cada recusa e do caminho aceito, e testes de integração pela tela do caminho
+> aceito e da recusa por conflito de datas, conferindo a mensagem e que nenhum
+> pedido foi criado, além do acesso negado aos outros perfis. Depois me explique o
+> que mudou.
+
+Resultado: aceito como veio.

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block titulo %}Pedir {{ equipamento.nome }} | Emprestaí{% endblock %}
+
+{% block conteudo %}
+  <h1>Pedir {{ equipamento }}</h1>
+  <p>Categoria {{ equipamento.categoria }}: prazo máximo de {{ equipamento.categoria.prazo_maximo_dias }} dia{{ equipamento.categoria.prazo_maximo_dias|pluralize }}.</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Enviar pedido</button>
+    <a href="{% url 'disponiveis' %}">Voltar</a>
+  </form>
+{% endblock %}

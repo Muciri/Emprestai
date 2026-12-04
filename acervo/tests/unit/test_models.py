@@ -1,7 +1,8 @@
-from datetime import date
+from datetime import date, timedelta
 
 from django.core.exceptions import ValidationError
 from django.test import TestCase
+from django.utils import timezone
 
 from acervo.models import (
     Categoria,
@@ -68,7 +69,7 @@ class ModelsTests(TestCase):
         self.assertEqual(emprestimo.prazo_maximo_aplicado, 3)
 
     def test_devolucao_no_mesmo_dia_e_aceita(self):
-        dia = date(2026, 12, 10)
+        dia = timezone.localdate() + timedelta(days=1)
         self.emprestimo(dia, dia).full_clean(exclude=["aprovado_por"])
 
     def test_devolucao_antes_da_retirada_e_recusada(self):
