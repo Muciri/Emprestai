@@ -18,3 +18,25 @@ Prompt:
 > crie o pipeline da etapa 4, numa branch nova, sem commitar
 
 Resultado: aceito como veio.
+
+## 2026-12-03 - Murilo - Codex - Docker Compose
+
+Prompt:
+> Configure o Docker Compose neste projeto Django que utiliza UV.
+>
+> Requisitos:
+>
+> - Crie um `Dockerfile` adequado ao projeto, utilizando UV para gerenciar e instalar as dependências.
+> - Crie um `compose.yaml` com os serviços Django e PostgreSQL.
+> - Configure as variáveis de ambiente necessárias em um `.env`, incluindo a conexão com o banco.
+> - Faça com que o Django execute as migrations automaticamente ao iniciar o container.
+> - Garanta que o PostgreSQL esteja pronto antes de iniciar a aplicação.
+> - Configure os volumes necessários para persistência dos dados do banco e para facilitar o desenvolvimento.
+> - Crie ou atualize o `.dockerignore`.
+> - Mantenha as convenções e a estrutura já existentes no projeto, evitando alterações desnecessárias.
+>
+> **Documentação obrigatória:**  registre o prompt e a resposta no `PROMPTS.md`, seguindo exatamente o padrão, a estrutura e as especificações de documentação requeridos. Não ignore essa etapa.
+>
+> Antes de finalizar, verifique se a configuração está coerente com as dependências, configurações e estrutura atuais do projeto.
+
+Resultado: configuração do Docker Compose criada conforme solicitado.
