@@ -41,9 +41,14 @@ Prompt:
 
 Resultado: configuração do Docker Compose criada conforme solicitado.
 
-## 2026-12-03 - Francisco - Claude Code - correção do Docker Compose
+## 2026-12-03 - Francisco - Claude Code - models
 
 Prompt:
-> verifique o PR de murilo, corrija oque precisa ser corrigido, comente e faça o merge
+> -danificado e com defeito separados, os dois indo para manutenção
+> -sem ativa na categoria
+>
+> crie os models da etapa 6 numa branch nova, sem commitar. Devolução com as
+> condições bom, danificado e com defeito; categoria sem campo ativa. Com testes
+> unitários.
 
-Resultado: aguardando revisão.
+Resultado: aceito como veio.
