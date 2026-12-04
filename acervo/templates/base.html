@@ -18,6 +18,9 @@
           <a href="{% url 'disponiveis' %}">Equipamentos disponíveis</a>
           <a href="{% url 'meus_emprestimos' %}">Meus empréstimos</a>
         {% endif %}
+        {% if user.tipo == user.Tipo.GESTOR %}
+          <a href="{% url 'pedidos_pendentes' %}">Pedidos pendentes</a>
+        {% endif %}
         {% if user.tipo == user.Tipo.ADMINISTRADOR %}
           <a href="{% url 'categorias' %}">Categorias</a>
         {% endif %}

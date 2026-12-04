@@ -127,3 +127,12 @@ Prompt:
 > ninguém (404), e os outros perfis recebem 403. Depois me explique o que mudou.
 
 Resultado: aceito como veio.
+
+## 2026-12-04 - Murilo - Codex - história 5, decisão de pedidos
+
+Prompt:
+> Implemente a História 5: como gestor do acervo, quero aprovar ou negar os pedidos de empréstimo. Crie a regra de negócio nos models, as telas e URLs para listar e decidir pedidos pendentes e os testes unitários e de integração, seguindo os padrões já usados no projeto. Apenas gestores podem tomar essas decisões. Ao aprovar, recuse o pedido se o solicitante tiver algum equipamento com devolução em atraso e informe qual item está pendente. Permita negar um pedido e registre quem aprovou ou negou, usando os campos existentes quando fizer sentido.&#x20;
+>
+> Atualize também o README e o `PROMPTS.md` conforme as instruções do projeto. ⏹
+
+Resultado: implementação concluída conforme solicitado.

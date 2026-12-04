@@ -121,3 +121,27 @@ def cancelar(request, pk):
     else:
         messages.success(request, f"Pedido de {emprestimo.equipamento} cancelado.")
     return redirect("meus_emprestimos")
+
+
+@perfil(Usuario.Tipo.GESTOR)
+def pedidos_pendentes(request):
+    pedidos = Emprestimo.objects.filter(status=Emprestimo.Status.PENDENTE).select_related(
+        "solicitante", "equipamento"
+    ).order_by("data_solicitacao")
+    return render(request, "acervo/pedidos_pendentes.html", {"pedidos": pedidos})
+
+
+@perfil(Usuario.Tipo.GESTOR)
+@require_POST
+def decidir_pedido(request, pk, decisao):
+    pedido = get_object_or_404(Emprestimo, pk=pk)
+    try:
+        if decisao == "aprovar":
+            pedido.aprovar(request.user)
+            messages.success(request, f"Pedido de {pedido.equipamento} aprovado.")
+        else:
+            pedido.negar(request.user)
+            messages.success(request, f"Pedido de {pedido.equipamento} negado.")
+    except ValidationError as erro:
+        messages.error(request, erro.messages[0])
+    return redirect("pedidos_pendentes")
