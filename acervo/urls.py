@@ -24,4 +24,20 @@ urlpatterns = [
         views.registrar_entrega,
         name="registrar_entrega",
     ),
+    path("manutencoes/", views.manutencoes, name="manutencoes"),
+    path(
+        "equipamentos/<int:pk>/manutencao/",
+        views.registrar_manutencao,
+        name="registrar_manutencao",
+    ),
+    path(
+        "manutencoes/<int:pk>/liberar/",
+        views.liberar_manutencao,
+        name="liberar_manutencao",
+    ),
+    path(
+        "equipamentos/<int:pk>/historico-manutencao/",
+        views.historico_manutencao,
+        name="historico_manutencao",
+    ),
 ]

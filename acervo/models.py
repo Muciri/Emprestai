@@ -1,7 +1,7 @@
 from django.contrib.auth.models import AbstractUser
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
-from django.db import models
+from django.db import models, transaction
 from django.utils import timezone
 
 
@@ -285,3 +285,22 @@ class Manutencao(models.Model):
 
     def __str__(self):
         return f"Manutenção de {self.equipamento}"
+
+    @classmethod
+    @transaction.atomic
+    def abrir(cls, equipamento, motivo, gestor):
+        if cls.objects.filter(equipamento=equipamento, data_fim__isnull=True).exists():
+            raise ValidationError(f"{equipamento} já possui uma manutenção em aberto.")
+        return cls.objects.create(
+            equipamento=equipamento,
+            motivo=motivo,
+            registrado_por=gestor,
+        )
+
+    @transaction.atomic
+    def liberar(self, gestor):
+        if self.data_fim is not None:
+            raise ValidationError("Esta manutenção já foi encerrada.")
+        self.data_fim = timezone.now()
+        self.liberado_por = gestor
+        self.save(update_fields=["data_fim", "liberado_por"])

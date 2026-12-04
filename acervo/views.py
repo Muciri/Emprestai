@@ -6,8 +6,8 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from acervo.forms import CategoriaForm, DisponiveisForm, PedidoForm
-from acervo.models import Categoria, Emprestimo, Equipamento, Usuario
+from acervo.forms import CategoriaForm, DisponiveisForm, ManutencaoForm, PedidoForm
+from acervo.models import Categoria, Emprestimo, Equipamento, Manutencao, Usuario
 
 
 def perfil(*tipos):
@@ -179,3 +179,61 @@ def registrar_entrega(request, pk):
     except ValidationError as erro:
         messages.error(request, erro.messages[0])
     return redirect("emprestimos_aprovados")
+
+
+@perfil(Usuario.Tipo.GESTOR)
+def manutencoes(request):
+    registros = Manutencao.objects.select_related("equipamento").order_by(
+        "-data_inicio"
+    )
+    return render(
+        request,
+        "acervo/manutencoes.html",
+        {
+            "manutencoes": registros,
+            "equipamentos": Equipamento.objects.order_by("nome"),
+        },
+    )
+
+
+@perfil(Usuario.Tipo.GESTOR)
+def registrar_manutencao(request, pk):
+    equipamento = get_object_or_404(Equipamento, pk=pk)
+    form = ManutencaoForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        try:
+            Manutencao.abrir(equipamento, form.cleaned_data["motivo"], request.user)
+        except ValidationError as erro:
+            form.add_error(None, erro)
+        else:
+            messages.success(request, f"{equipamento} enviado para manutenção.")
+            return redirect("manutencoes")
+    return render(
+        request,
+        "acervo/registrar_manutencao.html",
+        {"equipamento": equipamento, "form": form},
+    )
+
+
+@perfil(Usuario.Tipo.GESTOR)
+@require_POST
+def liberar_manutencao(request, pk):
+    manutencao = get_object_or_404(Manutencao, pk=pk)
+    try:
+        manutencao.liberar(request.user)
+    except ValidationError as erro:
+        messages.error(request, erro.messages[0])
+    else:
+        messages.success(request, f"{manutencao.equipamento} liberado da manutenção.")
+    return redirect("manutencoes")
+
+
+@perfil(Usuario.Tipo.GESTOR)
+def historico_manutencao(request, pk):
+    equipamento = get_object_or_404(Equipamento, pk=pk)
+    registros = equipamento.manutencoes.order_by("data_inicio")
+    return render(
+        request,
+        "acervo/historico_manutencao.html",
+        {"equipamento": equipamento, "manutencoes": registros},
+    )
