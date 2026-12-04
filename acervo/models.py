@@ -1,0 +1,141 @@
+from django.contrib.auth.models import AbstractUser
+from django.core.validators import MinValueValidator
+from django.db import models
+
+
+class Usuario(AbstractUser):
+    class Tipo(models.TextChoices):
+        SOLICITANTE = "SOLICITANTE", "Solicitante"
+        GESTOR = "GESTOR", "Gestor do acervo"
+        ADMINISTRADOR = "ADMINISTRADOR", "Administrador"
+
+    tipo = models.CharField(max_length=20, choices=Tipo, default=Tipo.SOLICITANTE)
+
+
+class Categoria(models.Model):
+    nome = models.CharField(max_length=100, unique=True)
+    prazo_maximo_dias = models.PositiveIntegerField(validators=[MinValueValidator(1)])
+    limite_itens = models.PositiveIntegerField(validators=[MinValueValidator(1)])
+
+    def __str__(self):
+        return self.nome
+
+
+class Equipamento(models.Model):
+    nome = models.CharField(max_length=150)
+    codigo_patrimonio = models.CharField(max_length=50, unique=True)
+    categoria = models.ForeignKey(
+        Categoria, on_delete=models.PROTECT, related_name="equipamentos"
+    )
+    fora_de_uso = models.BooleanField(default=False)
+
+    def __str__(self):
+        return f"{self.nome} ({self.codigo_patrimonio})"
+
+
+class Emprestimo(models.Model):
+    class Status(models.TextChoices):
+        PENDENTE = "PENDENTE", "Pendente"
+        APROVADO = "APROVADO", "Aprovado"
+        NEGADO = "NEGADO", "Negado"
+        CANCELADO = "CANCELADO", "Cancelado"
+        EM_ANDAMENTO = "EM_ANDAMENTO", "Em andamento"
+        DEVOLVIDO = "DEVOLVIDO", "Devolvido"
+
+    solicitante = models.ForeignKey(
+        Usuario, on_delete=models.PROTECT, related_name="emprestimos"
+    )
+    equipamento = models.ForeignKey(
+        Equipamento, on_delete=models.PROTECT, related_name="emprestimos"
+    )
+    data_solicitacao = models.DateTimeField(auto_now_add=True)
+    data_retirada_prevista = models.DateField()
+    data_devolucao_prevista = models.DateField()
+    data_entrega = models.DateTimeField(null=True, blank=True)
+    status = models.CharField(max_length=20, choices=Status, default=Status.PENDENTE)
+    aprovado_por = models.ForeignKey(
+        Usuario,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="emprestimos_aprovados",
+    )
+    motivo_recusa = models.TextField(blank=True)
+    prazo_maximo_aplicado = models.PositiveIntegerField(editable=False)
+    limite_itens_aplicado = models.PositiveIntegerField(editable=False)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(
+                    data_devolucao_prevista__gte=models.F("data_retirada_prevista")
+                ),
+                name="devolucao_depois_da_retirada",
+                violation_error_message="A devolução não pode ser antes da retirada.",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.equipamento} para {self.solicitante}"
+
+    def save(self, *args, **kwargs):
+        # as regras ficam congeladas no pedido: mudar a categoria não o afeta
+        if self._state.adding:
+            categoria = self.equipamento.categoria
+            self.prazo_maximo_aplicado = categoria.prazo_maximo_dias
+            self.limite_itens_aplicado = categoria.limite_itens
+        super().save(*args, **kwargs)
+
+
+class Devolucao(models.Model):
+    class Condicao(models.TextChoices):
+        BOM = "BOM", "Bom estado"
+        DANIFICADO = "DANIFICADO", "Danificado"
+        COM_DEFEITO = "COM_DEFEITO", "Com defeito"
+
+    emprestimo = models.OneToOneField(
+        Emprestimo, on_delete=models.PROTECT, related_name="devolucao"
+    )
+    data_devolucao = models.DateTimeField(auto_now_add=True)
+    condicao = models.CharField(max_length=20, choices=Condicao)
+    observacoes = models.TextField(blank=True)
+    recebido_por = models.ForeignKey(
+        Usuario, on_delete=models.PROTECT, related_name="devolucoes_recebidas"
+    )
+
+    def __str__(self):
+        return f"Devolução de {self.emprestimo}"
+
+    @property
+    def precisa_manutencao(self):
+        # danificado: estrago de quem pegou; com defeito: desgaste do aparelho
+        return self.condicao != self.Condicao.BOM
+
+
+class Manutencao(models.Model):
+    equipamento = models.ForeignKey(
+        Equipamento, on_delete=models.PROTECT, related_name="manutencoes"
+    )
+    devolucao = models.OneToOneField(
+        Devolucao,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="manutencao",
+    )
+    motivo = models.TextField()
+    data_inicio = models.DateTimeField(auto_now_add=True)
+    data_fim = models.DateTimeField(null=True, blank=True)
+    registrado_por = models.ForeignKey(
+        Usuario, on_delete=models.PROTECT, related_name="manutencoes_registradas"
+    )
+    liberado_por = models.ForeignKey(
+        Usuario,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="manutencoes_liberadas",
+    )
+
+    def __str__(self):
+        return f"Manutenção de {self.equipamento}"
