@@ -176,6 +176,30 @@ class Emprestimo(models.Model):
         self.status = self.Status.CANCELADO
         self.save(update_fields=["status"])
 
+    def aprovar(self, gestor):
+        if self.status != self.Status.PENDENTE:
+            raise ValidationError("Só pedidos pendentes podem ser decididos.")
+        atraso = (
+            Emprestimo.objects.atrasados()
+            .filter(solicitante=self.solicitante)
+            .select_related("equipamento")
+            .first()
+        )
+        if atraso:
+            raise ValidationError(
+                f"A aprovação foi recusada: {atraso.equipamento} está pendente de devolução em atraso."
+            )
+        self.status = self.Status.APROVADO
+        self.aprovado_por = gestor
+        self.save(update_fields=["status", "aprovado_por"])
+
+    def negar(self, gestor):
+        if self.status != self.Status.PENDENTE:
+            raise ValidationError("Só pedidos pendentes podem ser decididos.")
+        self.status = self.Status.NEGADO
+        self.aprovado_por = gestor
+        self.save(update_fields=["status", "aprovado_por"])
+
     def save(self, *args, **kwargs):
         # as regras ficam congeladas no pedido: mudar a categoria não o afeta
         if self._state.adding:
