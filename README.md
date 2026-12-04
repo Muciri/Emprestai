@@ -6,6 +6,8 @@ O sistema tem três tipos de usuário: o **solicitante**, que pede e devolve equ
 
 ## Histórias de usuário
 
+As histórias vêm da [proposta aprovada](https://docs.google.com/document/d/1eQxsiXS6rBRTg36jnzwn9O0aA2sFy_-WwxozFB8fTWg/edit), que também está em [`docs/proposta-rad.pdf`](docs/proposta-rad.pdf).
+
 1. Como solicitante, quero consultar os equipamentos disponíveis por categoria e período, para escolher o que posso retirar.
    - **Critério:** equipamentos emprestados, em manutenção ou fora de uso não aparecem como disponíveis.
 
@@ -36,6 +38,15 @@ O sistema tem três tipos de usuário: o **solicitante**, que pede e devolve equ
 10. Como administrador, quero ver um relatório dos empréstimos em atraso e dos equipamentos mais usados, para cobrar devoluções e decidir o que repor.
     - **Critério:** o relatório pode ser filtrado por categoria e por período.
 
+### Situação
+
+- Implementadas: 1, 2, 3, 4 e 9
+- Ainda não implementadas, em desenvolvimento: 5, 6, 7, 8 e 10
+
+### Demonstração
+
+As cinco histórias mostradas na apresentação são a 2, a 5, a 6, a 7 e a 10. Elas cobrem o ciclo do empréstimo: o pedido, a aprovação, a entrega, a devolução e o relatório, com as três recusas.
+
 ## Como rodar
 
 ```sh
@@ -44,10 +55,42 @@ docker compose up
 
 | Serviço | Porta | Acesso |
 |---|---|---|
-| web (Django) | 8000 | http://localhost:8000/admin/ |
+| web (Django) | 8000 | http://localhost:8000/ |
 | db (PostgreSQL) | 5432 | só entre os contêineres |
 
 As migrações rodam sozinhas ao subir. O `.env` é opcional: para trocar usuário ou senha do banco, copie o `.env.example` para `.env`.
+
+## Telas por perfil
+
+Cada pessoa entra em `/entrar/` e vê no menu só as telas do seu perfil. Uma tela de outro perfil responde 403, e um pedido de outra pessoa responde 404.
+
+| Perfil | Tela | Endereço | História |
+|---|---|---|---|
+| Solicitante | Equipamentos disponíveis, com filtro por categoria e período e o link "Pedir" | `/disponiveis/` | 1 e 2 |
+| Solicitante | Meus empréstimos, com os atrasados destacados e o cancelamento | `/meus-emprestimos/` | 3 e 4 |
+| Administrador | Categorias, com o prazo máximo e o limite de itens de cada uma | `/categorias/` | 9 |
+
+## Recusas
+
+| História | O que é recusado | Onde está | Testes |
+|---|---|---|---|
+| 2 | Pedido de um equipamento emprestado, reservado ou em manutenção em algum dia do período | `Emprestimo.clean()`, que usa `Equipamento.objects.disponiveis()`, em `acervo/models.py` | `acervo/tests/unit/test_pedido.py` e `acervo/tests/integration/test_pedido.py` |
+| 5 | Aprovação para quem tem devolução em atraso | a fazer | a fazer |
+| 6 | Entrega acima do limite de itens da categoria | a fazer | a fazer |
+
+Na história 2, o pedido pendente já reserva o equipamento, e a mensagem diz o motivo da recusa: fora de uso, em manutenção, ou já emprestado ou reservado. O mesmo `clean()` também recusa retirada antes de hoje e período maior que o prazo máximo da categoria.
+
+## Testes e cobertura
+
+```sh
+uv run manage.py test --shuffle
+uv run coverage run manage.py test --shuffle
+uv run coverage report
+```
+
+O `uv run coverage html` gera o relatório detalhado em `htmlcov/`. Os testes ficam em `acervo/tests/unit/`, que testam models e formulários direto, sem passar por URL, e em `acervo/tests/integration/`, que fazem a requisição pelo `Client` do Django até o banco. Os testes de autorização conferem a resposta e também o banco.
+
+Cobertura atual: 100% (04/12/2026).
 
 ## Qualidade
 
