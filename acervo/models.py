@@ -200,6 +200,27 @@ class Emprestimo(models.Model):
         self.aprovado_por = gestor
         self.save(update_fields=["status", "aprovado_por"])
 
+    def registrar_entrega(self):
+        if self.status != self.Status.APROVADO:
+            raise ValidationError(
+                "Só empréstimos aprovados podem ter a entrega registrada."
+            )
+        em_posse = (
+            Emprestimo.objects.filter(
+                solicitante=self.solicitante, status=self.Status.EM_ANDAMENTO
+            )
+            .exclude(pk=self.pk)
+            .count()
+        )
+        if em_posse >= self.limite_itens_aplicado:
+            raise ValidationError(
+                f"O solicitante atingiu o limite de {self.limite_itens_aplicado} "
+                f"itens da categoria {self.equipamento.categoria}."
+            )
+        self.status = self.Status.EM_ANDAMENTO
+        self.data_entrega = timezone.now()
+        self.save(update_fields=["status", "data_entrega"])
+
     def save(self, *args, **kwargs):
         # as regras ficam congeladas no pedido: mudar a categoria não o afeta
         if self._state.adding:

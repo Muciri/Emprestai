@@ -149,3 +149,20 @@ Prompt:
 > Siga o AGENTS.md: regra no model, testes em unit/ e integration/, sem travessão nem traço médio. No fim, rode uv run manage.py test --shuffle e uv run pre-commit run --all-files, os dois precisam passar com cobertura acima de 95%. Não faça commit. Me explique o que mudou.
 
 Resultado: aceito como veio.
+
+## 2026-12-04 - Murilo - Codex - história 6, registro de entrega
+
+Prompt:
+> Implemente a História 6: como gestor do acervo, quero registrar a entrega de um equipamento ao solicitante. Siga os padrões e as regras existentes no projeto. Coloque a regra de negócio nos models, crie a tela e a URL para listar empréstimos aprovados e registrar a entrega, e restrinja essas ações ao perfil de gestor. Ao registrar a entrega, grave a data e hora e atualize o status do empréstimo para “em andamento”.
+>
+> A entrega deve ser recusada se o solicitante já estiver com o número máximo de equipamentos emprestados ao mesmo tempo, conforme o limite da categoria registrado no pedido. Conte apenas empréstimos em andamento que ainda não foram devolvidos. Ao verificar o limite, considere a regra congelada no pedido, sem ser afetada por alterações posteriores na categoria. Mostre uma mensagem clara indicando o limite atingido e a categoria.
+>
+> Escreva testes unitários e de integração bem definidos, separados em `acervo/tests/unit/` e `acervo/tests/integration/`, sem usar pytest ou testes pulados. Cubra pelo menos estes casos:
+>
+> - **Unitários da regra no model:** entrega de pedido aprovado abaixo do limite; entrega recusada quando o solicitante já atingiu o limite; limite calculado corretamente quando há empréstimos de outras categorias; empréstimos pendentes ou aprovados não contam como itens em posse; empréstimos devolvidos não contam; entrega repetida ou de pedido em status diferente de aprovado é recusada; ao atingir o limite, confirme que o status e `data_entrega` não foram alterados.
+> - **Integração da tela:** gestor registra entrega com sucesso e o banco fica com status “em andamento”, `data_entrega` preenchida e responsável registrado, se houver campo para isso; tentativa acima do limite exibe a mensagem de recusa e mantém o empréstimo aprovado, sem data de entrega; solicitante e administrador recebem 403 ao tentar registrar entrega; requisições GET não alteram o banco; IDs inexistentes retornam 404; POST sem autenticação segue o padrão de login do projeto.
+> - Em cada teste de autorização, confira tanto a resposta HTTP quanto o estado do banco. Use `setUpTestData` quando os dados puderem ser compartilhados com segurança e `TestCase` do Django.
+>
+> Atualize o README e o `PROMPTS.md` conforme as instruções do projeto.
+
+Resultado: aceito como veio..

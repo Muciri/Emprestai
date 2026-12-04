@@ -14,4 +14,14 @@ urlpatterns = [
     path("pedidos-pendentes/", views.pedidos_pendentes, name="pedidos_pendentes"),
     path("pedidos/<int:pk>/aprovar/", views.aprovar_pedido, name="aprovar_pedido"),
     path("pedidos/<int:pk>/negar/", views.negar_pedido, name="negar_pedido"),
+    path(
+        "emprestimos-aprovados/",
+        views.emprestimos_aprovados,
+        name="emprestimos_aprovados",
+    ),
+    path(
+        "emprestimos/<int:pk>/entregar/",
+        views.registrar_entrega,
+        name="registrar_entrega",
+    ),
 ]
