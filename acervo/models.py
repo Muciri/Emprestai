@@ -179,7 +179,12 @@ class Emprestimo(models.Model):
     def aprovar(self, gestor):
         if self.status != self.Status.PENDENTE:
             raise ValidationError("Só pedidos pendentes podem ser decididos.")
-        atraso = Emprestimo.objects.atrasados().filter(solicitante=self.solicitante).select_related("equipamento").first()
+        atraso = (
+            Emprestimo.objects.atrasados()
+            .filter(solicitante=self.solicitante)
+            .select_related("equipamento")
+            .first()
+        )
         if atraso:
             raise ValidationError(
                 f"A aprovação foi recusada: {atraso.equipamento} está pendente de devolução em atraso."

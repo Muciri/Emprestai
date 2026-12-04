@@ -125,9 +125,11 @@ def cancelar(request, pk):
 
 @perfil(Usuario.Tipo.GESTOR)
 def pedidos_pendentes(request):
-    pedidos = Emprestimo.objects.filter(status=Emprestimo.Status.PENDENTE).select_related(
-        "solicitante", "equipamento"
-    ).order_by("data_solicitacao")
+    pedidos = (
+        Emprestimo.objects.filter(status=Emprestimo.Status.PENDENTE)
+        .select_related("solicitante", "equipamento")
+        .order_by("data_solicitacao")
+    )
     return render(request, "acervo/pedidos_pendentes.html", {"pedidos": pedidos})
 
 

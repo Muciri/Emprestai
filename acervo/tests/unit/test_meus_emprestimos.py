@@ -85,7 +85,9 @@ class MeusEmprestimosTests(TestCase):
                 self.assertEqual(emprestimo.status, status)
 
     def test_aprova_pedido_pendente_e_registra_gestor(self):
-        gestor = Usuario.objects.create_user(username="gestor", tipo=Usuario.Tipo.GESTOR)
+        gestor = Usuario.objects.create_user(
+            username="gestor", tipo=Usuario.Tipo.GESTOR
+        )
         emprestimo = self.emprestimo(Status.PENDENTE)
 
         emprestimo.aprovar(gestor)
@@ -95,7 +97,9 @@ class MeusEmprestimosTests(TestCase):
         self.assertEqual(emprestimo.aprovado_por, gestor)
 
     def test_aprovacao_recusada_por_atraso_identifica_equipamento(self):
-        gestor = Usuario.objects.create_user(username="gestor", tipo=Usuario.Tipo.GESTOR)
+        gestor = Usuario.objects.create_user(
+            username="gestor", tipo=Usuario.Tipo.GESTOR
+        )
         atrasado = self.emprestimo(Status.EM_ANDAMENTO, dia(-1))
         pedido = self.emprestimo(Status.PENDENTE, dia(3))
 
@@ -107,7 +111,9 @@ class MeusEmprestimosTests(TestCase):
         self.assertIsNone(pedido.aprovado_por)
 
     def test_negar_pedido_pendente_e_registra_gestor(self):
-        gestor = Usuario.objects.create_user(username="gestor", tipo=Usuario.Tipo.GESTOR)
+        gestor = Usuario.objects.create_user(
+            username="gestor", tipo=Usuario.Tipo.GESTOR
+        )
         emprestimo = self.emprestimo(Status.PENDENTE)
 
         emprestimo.negar(gestor)
@@ -117,7 +123,9 @@ class MeusEmprestimosTests(TestCase):
         self.assertEqual(emprestimo.aprovado_por, gestor)
 
     def test_decisao_recusa_pedido_que_nao_esta_pendente(self):
-        gestor = Usuario.objects.create_user(username="gestor", tipo=Usuario.Tipo.GESTOR)
+        gestor = Usuario.objects.create_user(
+            username="gestor", tipo=Usuario.Tipo.GESTOR
+        )
         for status in (Status.APROVADO, Status.NEGADO, Status.CANCELADO):
             pedido = self.emprestimo(status)
             with self.subTest(status=status), self.assertRaises(ValidationError):
