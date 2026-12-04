@@ -2,8 +2,9 @@ from functools import wraps
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
 
 from acervo.forms import CategoriaForm, DisponiveisForm, PedidoForm
 from acervo.models import Categoria, Emprestimo, Equipamento, Usuario
@@ -94,7 +95,29 @@ def pedir(request, pk):
             request,
             f"Pedido de {equipamento} enviado. Ele fica pendente até o gestor aprovar.",
         )
-        return redirect("disponiveis")
+        return redirect("meus_emprestimos")
     return render(
         request, "acervo/pedir.html", {"form": form, "equipamento": equipamento}
     )
+
+
+@perfil(Usuario.Tipo.SOLICITANTE)
+def meus_emprestimos(request):
+    emprestimos = request.user.emprestimos.select_related("equipamento").order_by(
+        "-data_solicitacao"
+    )
+    return render(request, "acervo/meus_emprestimos.html", {"emprestimos": emprestimos})
+
+
+@perfil(Usuario.Tipo.SOLICITANTE)
+@require_POST
+def cancelar(request, pk):
+    # pedido de outra pessoa dá 404, para não revelar que existe
+    emprestimo = get_object_or_404(Emprestimo, pk=pk, solicitante=request.user)
+    try:
+        emprestimo.cancelar()
+    except ValidationError as erro:
+        messages.error(request, erro.messages[0])
+    else:
+        messages.success(request, f"Pedido de {emprestimo.equipamento} cancelado.")
+    return redirect("meus_emprestimos")

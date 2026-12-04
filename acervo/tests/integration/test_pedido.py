@@ -51,7 +51,7 @@ class PedidoTests(TestCase):
     def test_pedido_aceito(self):
         resposta = self.pedir()
 
-        self.assertRedirects(resposta, reverse("disponiveis"))
+        self.assertRedirects(resposta, reverse("meus_emprestimos"))
         self.assertContains(resposta, "Pedido de Câmera (CAM-1) enviado.")
         pedido = Emprestimo.objects.get()
         self.assertEqual(pedido.solicitante, self.ana)

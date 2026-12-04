@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block titulo %}Meus empréstimos | Emprestaí{% endblock %}
+
+{% block conteudo %}
+  <h1>Meus empréstimos</h1>
+  <table>
+    <thead>
+      <tr>
+        <th>Equipamento</th>
+        <th>Retirada</th>
+        <th>Devolução até</th>
+        <th>Situação</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for emprestimo in emprestimos %}
+        <tr{% if emprestimo.atrasado %} class="atrasado"{% endif %}>
+          <td>{{ emprestimo.equipamento }}</td>
+          <td>{{ emprestimo.data_retirada_prevista|date:"d/m/Y" }}</td>
+          <td>{{ emprestimo.data_devolucao_prevista|date:"d/m/Y" }}</td>
+          <td>{% if emprestimo.atrasado %}Atrasado{% else %}{{ emprestimo.get_status_display }}{% endif %}{% if emprestimo.motivo_recusa %}: {{ emprestimo.motivo_recusa }}{% endif %}</td>
+          <td>
+            {% if emprestimo.pode_ser_cancelado %}
+              <form method="post" action="{% url 'cancelar' emprestimo.pk %}">
+                {% csrf_token %}
+                <button type="submit">Cancelar pedido</button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5">Você ainda não pediu nenhum equipamento. <a href="{% url 'disponiveis' %}">Ver os disponíveis</a>.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

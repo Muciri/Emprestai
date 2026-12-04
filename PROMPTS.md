@@ -108,3 +108,22 @@ Prompt:
 > que mudou.
 
 Resultado: aceito como veio.
+
+## 2026-12-04 - Francisco - Claude Code - histórias 3 e 4, meus empréstimos e cancelamento
+
+Prompt:
+> Faça as histórias 3 e 4 numa branch nova feat/meus-emprestimos, sem commitar. O
+> solicitante vê a lista dos seus próprios pedidos e empréstimos, com equipamento,
+> período, prazo de devolução e situação, e os atrasados aparecem destacados. A
+> regra de atraso fica no model Emprestimo (em andamento com devolução prevista
+> antes de hoje), como propriedade e como filtro do queryset, para a história 5
+> reaproveitar. Na mesma tela, o solicitante cancela um pedido pendente ou
+> aprovado; a regra fica num método cancelar() do model, que recusa com mensagem
+> quando o equipamento já foi entregue ou o pedido já terminou. Depois de pedir um
+> empréstimo, o solicitante passa a ser levado para essa tela. Escreva testes
+> unitários do atraso e do cancelamento, aceito e recusado, e testes de integração
+> da lista, do destaque, do cancelamento aceito e recusado pela tela, conferindo a
+> mensagem e o banco, e do acesso: outro solicitante não vê nem cancela o pedido de
+> ninguém (404), e os outros perfis recebem 403. Depois me explique o que mudou.
+
+Resultado: aceito como veio.

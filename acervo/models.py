@@ -2,7 +2,6 @@ from django.contrib.auth.models import AbstractUser
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models
-from django.db.models import Q
 from django.utils import timezone
 
 
@@ -27,21 +26,16 @@ class Categoria(models.Model):
 class EquipamentoQuerySet(models.QuerySet):
     def disponiveis(self, inicio, fim):
         reservas = Emprestimo.objects.filter(
-            Q(
-                status__in=[
-                    Emprestimo.Status.PENDENTE,
-                    Emprestimo.Status.APROVADO,
-                    Emprestimo.Status.EM_ANDAMENTO,
-                ],
-                data_retirada_prevista__lte=fim,
-                data_devolucao_prevista__gte=inicio,
-            )
-            # atrasado: o item não voltou, então bloqueia qualquer período
-            | Q(
-                status=Emprestimo.Status.EM_ANDAMENTO,
-                data_devolucao_prevista__lt=timezone.localdate(),
-            )
+            status__in=[
+                Emprestimo.Status.PENDENTE,
+                Emprestimo.Status.APROVADO,
+                Emprestimo.Status.EM_ANDAMENTO,
+            ],
+            data_retirada_prevista__lte=fim,
+            data_devolucao_prevista__gte=inicio,
         )
+        # atrasado: o item não voltou, então bloqueia qualquer período
+        reservas = reservas | Emprestimo.objects.atrasados()
         manutencoes_abertas = Manutencao.objects.filter(data_fim__isnull=True)
         return (
             self.filter(fora_de_uso=False)
@@ -62,6 +56,14 @@ class Equipamento(models.Model):
 
     def __str__(self):
         return f"{self.nome} ({self.codigo_patrimonio})"
+
+
+class EmprestimoQuerySet(models.QuerySet):
+    def atrasados(self):
+        return self.filter(
+            status=Emprestimo.Status.EM_ANDAMENTO,
+            data_devolucao_prevista__lt=timezone.localdate(),
+        )
 
 
 class Emprestimo(models.Model):
@@ -94,6 +96,8 @@ class Emprestimo(models.Model):
     motivo_recusa = models.TextField(blank=True)
     prazo_maximo_aplicado = models.PositiveIntegerField(editable=False)
     limite_itens_aplicado = models.PositiveIntegerField(editable=False)
+
+    objects = EmprestimoQuerySet.as_manager()
 
     class Meta:
         constraints = [
@@ -147,6 +151,30 @@ class Emprestimo(models.Model):
         if self.equipamento.manutencoes.filter(data_fim__isnull=True).exists():
             return "está em manutenção"
         return "já está emprestado ou reservado em algum dia do período"
+
+    @property
+    def atrasado(self):
+        return (
+            self.status == self.Status.EM_ANDAMENTO
+            and self.data_devolucao_prevista < timezone.localdate()
+        )
+
+    @property
+    def pode_ser_cancelado(self):
+        return self.status in (self.Status.PENDENTE, self.Status.APROVADO)
+
+    def cancelar(self):
+        if self.status == self.Status.EM_ANDAMENTO:
+            raise ValidationError(
+                "O equipamento já foi entregue: este empréstimo só termina com a devolução."
+            )
+        if not self.pode_ser_cancelado:
+            raise ValidationError(
+                f"Este pedido já terminou ({self.get_status_display().lower()}) "
+                "e não pode ser cancelado."
+            )
+        self.status = self.Status.CANCELADO
+        self.save(update_fields=["status"])
 
     def save(self, *args, **kwargs):
         # as regras ficam congeladas no pedido: mudar a categoria não o afeta
