@@ -12,28 +12,30 @@
   {% if form.is_valid %}
     {% with retirada=form.cleaned_data.retirada devolucao=form.cleaned_data.devolucao %}
       <p>Período: {{ retirada|date:"d/m/Y" }}{% if devolucao != retirada %} a {{ devolucao|date:"d/m/Y" }}{% endif %}</p>
-    {% endwith %}
-    <table>
-      <thead>
-        <tr>
-          <th>Equipamento</th>
-          <th>Patrimônio</th>
-          <th>Categoria</th>
-          <th>Prazo máximo</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for equipamento in equipamentos %}
+      <table>
+        <thead>
           <tr>
-            <td>{{ equipamento.nome }}</td>
-            <td>{{ equipamento.codigo_patrimonio }}</td>
-            <td>{{ equipamento.categoria }}</td>
-            <td>{{ equipamento.categoria.prazo_maximo_dias }} dia{{ equipamento.categoria.prazo_maximo_dias|pluralize }}</td>
+            <th>Equipamento</th>
+            <th>Patrimônio</th>
+            <th>Categoria</th>
+            <th>Prazo máximo</th>
+            <th></th>
           </tr>
-        {% empty %}
-          <tr><td colspan="4">Nenhum equipamento disponível nesse período.</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {% for equipamento in equipamentos %}
+            <tr>
+              <td>{{ equipamento.nome }}</td>
+              <td>{{ equipamento.codigo_patrimonio }}</td>
+              <td>{{ equipamento.categoria }}</td>
+              <td>{{ equipamento.categoria.prazo_maximo_dias }} dia{{ equipamento.categoria.prazo_maximo_dias|pluralize }}</td>
+              <td><a href="{% url 'pedir' equipamento.pk %}?retirada={{ retirada|date:'Y-m-d' }}&amp;devolucao={{ devolucao|date:'Y-m-d' }}">Pedir</a></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5">Nenhum equipamento disponível nesse período.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% endwith %}
   {% endif %}
 {% endblock %}

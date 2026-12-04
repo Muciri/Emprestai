@@ -1,7 +1,7 @@
 from django import forms
 from django.utils import timezone
 
-from acervo.models import Categoria
+from acervo.models import Categoria, Emprestimo
 
 
 class CategoriaForm(forms.ModelForm):
@@ -36,3 +36,17 @@ class DisponiveisForm(forms.Form):
         if dados["devolucao"] < dados["retirada"]:
             raise forms.ValidationError("A devolução não pode ser antes da retirada.")
         return dados
+
+
+class PedidoForm(forms.ModelForm):
+    class Meta:
+        model = Emprestimo
+        fields = ["data_retirada_prevista", "data_devolucao_prevista"]
+        labels = {
+            "data_retirada_prevista": "Retirada",
+            "data_devolucao_prevista": "Devolução",
+        }
+        widgets = {
+            "data_retirada_prevista": DataInput(),
+            "data_devolucao_prevista": DataInput(),
+        }
