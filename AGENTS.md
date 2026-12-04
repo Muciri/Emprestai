@@ -6,7 +6,7 @@ Sistema web para controlar o empréstimo de equipamentos compartilhados. Há tr�
 
 - Django 5.2 ou mais recente e Python 3.12 ou mais recente
 - Dependências com `uv`, com `pyproject.toml` e `uv.lock` versionados
-- SQLite
+- PostgreSQL no Docker Compose e SQLite fora dele
 - Telas com templates do Django
 - Idioma `pt-br` e fuso `America/Fortaleza`
 - O sistema precisa subir só com `docker compose up`

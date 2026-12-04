@@ -40,3 +40,10 @@ Prompt:
 > Antes de finalizar, verifique se a configuração está coerente com as dependências, configurações e estrutura atuais do projeto.
 
 Resultado: configuração do Docker Compose criada conforme solicitado.
+
+## 2026-12-03 - Francisco - Claude Code - correção do Docker Compose
+
+Prompt:
+> verifique o PR de murilo, corrija oque precisa ser corrigido, comente e faça o merge
+
+Resultado: aguardando revisão.
