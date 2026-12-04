@@ -6,6 +6,8 @@ O sistema tem três tipos de usuário: o **solicitante**, que pede e devolve equ
 
 ## Histórias de usuário
 
+As histórias vêm da [proposta aprovada](https://docs.google.com/document/d/1eQxsiXS6rBRTg36jnzwn9O0aA2sFy_-WwxozFB8fTWg/edit), que também está em [`docs/proposta-rad.pdf`](docs/proposta-rad.pdf).
+
 1. Como solicitante, quero consultar os equipamentos disponíveis por categoria e período, para escolher o que posso retirar.
    - **Critério:** equipamentos emprestados, em manutenção ou fora de uso não aparecem como disponíveis.
 
@@ -35,6 +37,15 @@ O sistema tem três tipos de usuário: o **solicitante**, que pede e devolve equ
 
 10. Como administrador, quero ver um relatório dos empréstimos em atraso e dos equipamentos mais usados, para cobrar devoluções e decidir o que repor.
     - **Critério:** o relatório pode ser filtrado por categoria e por período.
+
+### Situação
+
+- Implementadas: 1, 2, 3, 4 e 9
+- Ainda não implementadas, em desenvolvimento: 5, 6, 7, 8 e 10
+
+### Demonstração
+
+As cinco histórias mostradas na apresentação são a 2, a 5, a 6, a 7 e a 10. Elas cobrem o ciclo do empréstimo: o pedido, a aprovação, a entrega, a devolução e o relatório, com as três recusas.
 
 ## Como rodar
 
