@@ -10,3 +10,23 @@ requires-python = ">=3.13"
 dependencies = [
     "django>=6.1.4",
 ]
+
+[dependency-groups]
+dev = [
+    "coverage>=7.18.0",
+    "pre-commit>=4.7.0",
+]
+
+[tool.ruff.lint]
+ignore = ["RUF012"]
+
+[tool.coverage.run]
+source = ["."]
+omit = [
+    "*/migrations/*", "*/tests/*", "manage.py",
+    "*/settings*", "*/wsgi.py", "*/asgi.py", "*/venv/*", "*/.venv/*",
+]
+
+[tool.coverage.report]
+fail_under = 95
+show_missing = true
