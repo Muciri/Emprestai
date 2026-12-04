@@ -72,3 +72,58 @@ Prompt:
 > critério e do acesso negado aos outros perfis, conferindo a resposta e o banco.
 
 Resultado: aceito como veio.
+
+## 2026-12-04 - Francisco - Claude Code - história 1, equipamentos disponíveis
+
+Prompt:
+> Faça a história 1 numa branch nova feat/disponiveis, sem commitar. O solicitante
+> consulta os equipamentos disponíveis filtrando por categoria e por período
+> (retirada e devolução). Coloque a regra de disponibilidade no model, como um
+> método do queryset de Equipamento, para a história 2 reaproveitar. Não aparecem
+> como disponíveis os equipamentos fora de uso, em manutenção aberta, emprestados
+> ou com pedido pendente, aprovado ou em andamento que cruze o período; um
+> empréstimo em andamento e atrasado bloqueia qualquer período. Sem período
+> informado, vale o dia de hoje. A tela fica só para o solicitante, com link no
+> menu e um link "Pedir" em cada equipamento. Escreva testes unitários da regra,
+> um caso para cada motivo de indisponibilidade e o caso de fronteira das datas, e
+> testes de integração da tela, incluindo o filtro e o acesso negado aos outros
+> perfis, conferindo a resposta. Depois me explique o que mudou.
+
+Resultado: aceito com ajustes: o link Pedir ficou para a história 2, que cria a tela de pedido.
+
+## 2026-12-04 - Francisco - Claude Code - história 2, pedido de empréstimo
+
+Prompt:
+> Faça a história 2 numa branch nova feat/pedido, sem commitar. O solicitante pede
+> o empréstimo de um equipamento informando as datas de retirada e de devolução, a
+> partir do link "Pedir" em cada item da tela de disponíveis, com o equipamento e o
+> período já preenchidos. As regras ficam no clean() do model Emprestimo: recusar
+> quando o equipamento não está disponível em algum dia do período
+> (reaproveitando Equipamento.objects.disponiveis), quando a retirada é antes de
+> hoje e quando o período passa do prazo máximo da categoria. A mensagem de recusa
+> diz o motivo ao solicitante. O pedido nasce pendente. Escreva testes unitários de
+> cada recusa e do caminho aceito, e testes de integração pela tela do caminho
+> aceito e da recusa por conflito de datas, conferindo a mensagem e que nenhum
+> pedido foi criado, além do acesso negado aos outros perfis. Depois me explique o
+> que mudou.
+
+Resultado: aceito como veio.
+
+## 2026-12-04 - Francisco - Claude Code - histórias 3 e 4, meus empréstimos e cancelamento
+
+Prompt:
+> Faça as histórias 3 e 4 numa branch nova feat/meus-emprestimos, sem commitar. O
+> solicitante vê a lista dos seus próprios pedidos e empréstimos, com equipamento,
+> período, prazo de devolução e situação, e os atrasados aparecem destacados. A
+> regra de atraso fica no model Emprestimo (em andamento com devolução prevista
+> antes de hoje), como propriedade e como filtro do queryset, para a história 5
+> reaproveitar. Na mesma tela, o solicitante cancela um pedido pendente ou
+> aprovado; a regra fica num método cancelar() do model, que recusa com mensagem
+> quando o equipamento já foi entregue ou o pedido já terminou. Depois de pedir um
+> empréstimo, o solicitante passa a ser levado para essa tela. Escreva testes
+> unitários do atraso e do cancelamento, aceito e recusado, e testes de integração
+> da lista, do destaque, do cancelamento aceito e recusado pela tela, conferindo a
+> mensagem e o banco, e do acesso: outro solicitante não vê nem cancela o pedido de
+> ninguém (404), e os outros perfis recebem 403. Depois me explique o que mudou.
+
+Resultado: aceito como veio.

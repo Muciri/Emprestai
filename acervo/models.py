@@ -1,6 +1,8 @@
 from django.contrib.auth.models import AbstractUser
+from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models
+from django.utils import timezone
 
 
 class Usuario(AbstractUser):
@@ -21,6 +23,27 @@ class Categoria(models.Model):
         return self.nome
 
 
+class EquipamentoQuerySet(models.QuerySet):
+    def disponiveis(self, inicio, fim):
+        reservas = Emprestimo.objects.filter(
+            status__in=[
+                Emprestimo.Status.PENDENTE,
+                Emprestimo.Status.APROVADO,
+                Emprestimo.Status.EM_ANDAMENTO,
+            ],
+            data_retirada_prevista__lte=fim,
+            data_devolucao_prevista__gte=inicio,
+        )
+        # atrasado: o item não voltou, então bloqueia qualquer período
+        reservas = reservas | Emprestimo.objects.atrasados()
+        manutencoes_abertas = Manutencao.objects.filter(data_fim__isnull=True)
+        return (
+            self.filter(fora_de_uso=False)
+            .exclude(pk__in=reservas.values("equipamento"))
+            .exclude(pk__in=manutencoes_abertas.values("equipamento"))
+        )
+
+
 class Equipamento(models.Model):
     nome = models.CharField(max_length=150)
     codigo_patrimonio = models.CharField(max_length=50, unique=True)
@@ -29,8 +52,18 @@ class Equipamento(models.Model):
     )
     fora_de_uso = models.BooleanField(default=False)
 
+    objects = EquipamentoQuerySet.as_manager()
+
     def __str__(self):
         return f"{self.nome} ({self.codigo_patrimonio})"
+
+
+class EmprestimoQuerySet(models.QuerySet):
+    def atrasados(self):
+        return self.filter(
+            status=Emprestimo.Status.EM_ANDAMENTO,
+            data_devolucao_prevista__lt=timezone.localdate(),
+        )
 
 
 class Emprestimo(models.Model):
@@ -64,6 +97,8 @@ class Emprestimo(models.Model):
     prazo_maximo_aplicado = models.PositiveIntegerField(editable=False)
     limite_itens_aplicado = models.PositiveIntegerField(editable=False)
 
+    objects = EmprestimoQuerySet.as_manager()
+
     class Meta:
         constraints = [
             models.CheckConstraint(
@@ -77,6 +112,69 @@ class Emprestimo(models.Model):
 
     def __str__(self):
         return f"{self.equipamento} para {self.solicitante}"
+
+    def clean(self):
+        retirada = self.data_retirada_prevista
+        devolucao = self.data_devolucao_prevista
+        # só o pedido novo é conferido; datas invertidas ficam para a constraint
+        if not (self._state.adding and self.equipamento_id and retirada and devolucao):
+            return
+        if devolucao < retirada:
+            return
+
+        if retirada < timezone.localdate():
+            raise ValidationError(
+                {"data_retirada_prevista": "A retirada não pode ser antes de hoje."}
+            )
+
+        categoria = Categoria.objects.get(pk=self.equipamento.categoria_id)
+        if (devolucao - retirada).days > categoria.prazo_maximo_dias:
+            raise ValidationError(
+                {
+                    "data_devolucao_prevista": (
+                        f"O prazo máximo para {categoria} é de "
+                        f"{categoria.prazo_maximo_dias} dias."
+                    )
+                }
+            )
+
+        disponivel = Equipamento.objects.disponiveis(retirada, devolucao)
+        if not disponivel.filter(pk=self.equipamento_id).exists():
+            raise ValidationError(
+                f"{self.equipamento} não pode ser pedido nesse período: "
+                f"{self.motivo_indisponivel()}."
+            )
+
+    def motivo_indisponivel(self):
+        if self.equipamento.fora_de_uso:
+            return "está fora de uso"
+        if self.equipamento.manutencoes.filter(data_fim__isnull=True).exists():
+            return "está em manutenção"
+        return "já está emprestado ou reservado em algum dia do período"
+
+    @property
+    def atrasado(self):
+        return (
+            self.status == self.Status.EM_ANDAMENTO
+            and self.data_devolucao_prevista < timezone.localdate()
+        )
+
+    @property
+    def pode_ser_cancelado(self):
+        return self.status in (self.Status.PENDENTE, self.Status.APROVADO)
+
+    def cancelar(self):
+        if self.status == self.Status.EM_ANDAMENTO:
+            raise ValidationError(
+                "O equipamento já foi entregue: este empréstimo só termina com a devolução."
+            )
+        if not self.pode_ser_cancelado:
+            raise ValidationError(
+                f"Este pedido já terminou ({self.get_status_display().lower()}) "
+                "e não pode ser cancelado."
+            )
+        self.status = self.Status.CANCELADO
+        self.save(update_fields=["status"])
 
     def save(self, *args, **kwargs):
         # as regras ficam congeladas no pedido: mudar a categoria não o afeta
