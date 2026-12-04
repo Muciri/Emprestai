@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Emprestaí{% endblock %}</title>
+</head>
+<body>
+  <header>
+    <a href="{% url 'inicio' %}">Emprestaí</a>
+    {% if user.is_authenticated %}
+      <nav>
+        <a href="{% url 'inicio' %}">Início</a>
+      </nav>
+      <span>{{ user.get_full_name|default:user.username }} ({{ user.get_tipo_display }})</span>
+      <form method="post" action="{% url 'sair' %}">
+        {% csrf_token %}
+        <button type="submit">Sair</button>
+      </form>
+    {% endif %}
+  </header>
+
+  {% if messages %}
+    <ul>
+      {% for mensagem in messages %}
+        <li class="{{ mensagem.tags }}">{{ mensagem }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  <main>
+    {% block conteudo %}{% endblock %}
+  </main>
+</body>
+</html>

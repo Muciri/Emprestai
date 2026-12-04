@@ -144,3 +144,7 @@ MAILERS = {
 }
 
 AUTH_USER_MODEL = "acervo.Usuario"
+
+LOGIN_URL = "entrar"
+LOGIN_REDIRECT_URL = "inicio"
+LOGOUT_REDIRECT_URL = "entrar"
