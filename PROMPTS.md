@@ -72,3 +72,21 @@ Prompt:
 > critério e do acesso negado aos outros perfis, conferindo a resposta e o banco.
 
 Resultado: aceito como veio.
+
+## 2026-12-04 - Francisco - Claude Code - história 1, equipamentos disponíveis
+
+Prompt:
+> Faça a história 1 numa branch nova feat/disponiveis, sem commitar. O solicitante
+> consulta os equipamentos disponíveis filtrando por categoria e por período
+> (retirada e devolução). Coloque a regra de disponibilidade no model, como um
+> método do queryset de Equipamento, para a história 2 reaproveitar. Não aparecem
+> como disponíveis os equipamentos fora de uso, em manutenção aberta, emprestados
+> ou com pedido pendente, aprovado ou em andamento que cruze o período; um
+> empréstimo em andamento e atrasado bloqueia qualquer período. Sem período
+> informado, vale o dia de hoje. A tela fica só para o solicitante, com link no
+> menu e um link "Pedir" em cada equipamento. Escreva testes unitários da regra,
+> um caso para cada motivo de indisponibilidade e o caso de fronteira das datas, e
+> testes de integração da tela, incluindo o filtro e o acesso negado aos outros
+> perfis, conferindo a resposta. Depois me explique o que mudou.
+
+Resultado: aceito com ajustes: o link Pedir ficou para a história 2, que cria a tela de pedido.

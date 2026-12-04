@@ -5,8 +5,8 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404, redirect, render
 
-from acervo.forms import CategoriaForm
-from acervo.models import Categoria, Usuario
+from acervo.forms import CategoriaForm, DisponiveisForm
+from acervo.models import Categoria, Equipamento, Usuario
 
 
 def perfil(*tipos):
@@ -50,4 +50,25 @@ def categoria_form(request, pk=None):
         return redirect("categorias")
     return render(
         request, "acervo/categoria_form.html", {"form": form, "categoria": categoria}
+    )
+
+
+@perfil(Usuario.Tipo.SOLICITANTE)
+def disponiveis(request):
+    form = DisponiveisForm(request.GET)
+    equipamentos = Equipamento.objects.none()
+    if form.is_valid():
+        dados = form.cleaned_data
+        equipamentos = Equipamento.objects.disponiveis(
+            dados["retirada"], dados["devolucao"]
+        ).select_related("categoria")
+        if dados["categoria"]:
+            equipamentos = equipamentos.filter(categoria=dados["categoria"])
+    return render(
+        request,
+        "acervo/disponiveis.html",
+        {
+            "form": form,
+            "equipamentos": equipamentos.order_by("categoria__nome", "nome"),
+        },
     )

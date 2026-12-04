@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block titulo %}Equipamentos disponíveis | Emprestaí{% endblock %}
+
+{% block conteudo %}
+  <h1>Equipamentos disponíveis</h1>
+  <form method="get">
+    {{ form.as_p }}
+    <button type="submit">Consultar</button>
+  </form>
+
+  {% if form.is_valid %}
+    {% with retirada=form.cleaned_data.retirada devolucao=form.cleaned_data.devolucao %}
+      <p>Período: {{ retirada|date:"d/m/Y" }}{% if devolucao != retirada %} a {{ devolucao|date:"d/m/Y" }}{% endif %}</p>
+    {% endwith %}
+    <table>
+      <thead>
+        <tr>
+          <th>Equipamento</th>
+          <th>Patrimônio</th>
+          <th>Categoria</th>
+          <th>Prazo máximo</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for equipamento in equipamentos %}
+          <tr>
+            <td>{{ equipamento.nome }}</td>
+            <td>{{ equipamento.codigo_patrimonio }}</td>
+            <td>{{ equipamento.categoria }}</td>
+            <td>{{ equipamento.categoria.prazo_maximo_dias }} dia{{ equipamento.categoria.prazo_maximo_dias|pluralize }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4">Nenhum equipamento disponível nesse período.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+{% endblock %}

@@ -1,6 +1,9 @@
-from django.test import TestCase
+from datetime import date
 
-from acervo.forms import CategoriaForm
+from django.test import TestCase
+from django.utils import timezone
+
+from acervo.forms import CategoriaForm, DisponiveisForm
 
 
 class CategoriaFormTests(TestCase):
@@ -18,3 +21,25 @@ class CategoriaFormTests(TestCase):
 
         self.assertFalse(form.is_valid())
         self.assertEqual(set(form.errors), {"prazo_maximo_dias", "limite_itens"})
+
+
+class DisponiveisFormTests(TestCase):
+    def test_sem_periodo_vale_hoje(self):
+        form = DisponiveisForm({})
+
+        self.assertTrue(form.is_valid())
+        hoje = timezone.localdate()
+        self.assertEqual(form.cleaned_data["retirada"], hoje)
+        self.assertEqual(form.cleaned_data["devolucao"], hoje)
+
+    def test_so_retirada_vale_um_dia(self):
+        form = DisponiveisForm({"retirada": "2026-12-20"})
+
+        self.assertTrue(form.is_valid())
+        self.assertEqual(form.cleaned_data["devolucao"], date(2026, 12, 20))
+
+    def test_devolucao_antes_da_retirada(self):
+        form = DisponiveisForm({"retirada": "2026-12-20", "devolucao": "2026-12-19"})
+
+        self.assertFalse(form.is_valid())
+        self.assertIn("antes da retirada", str(form.non_field_errors()))

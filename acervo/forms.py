@@ -1,4 +1,5 @@
 from django import forms
+from django.utils import timezone
 
 from acervo.models import Categoria
 
@@ -11,3 +12,27 @@ class CategoriaForm(forms.ModelForm):
             "prazo_maximo_dias": "Prazo máximo de empréstimo (dias)",
             "limite_itens": "Limite de itens por solicitante",
         }
+
+
+class DataInput(forms.DateInput):
+    input_type = "date"
+
+    def __init__(self):
+        super().__init__(format="%Y-%m-%d")
+
+
+class DisponiveisForm(forms.Form):
+    categoria = forms.ModelChoiceField(
+        Categoria.objects.order_by("nome"), required=False, empty_label="Todas"
+    )
+    retirada = forms.DateField(required=False, widget=DataInput())
+    devolucao = forms.DateField(label="Devolução", required=False, widget=DataInput())
+
+    def clean(self):
+        dados = super().clean()
+        # sem período, vale hoje; sem devolução, só o dia da retirada
+        dados["retirada"] = dados.get("retirada") or timezone.localdate()
+        dados["devolucao"] = dados.get("devolucao") or dados["retirada"]
+        if dados["devolucao"] < dados["retirada"]:
+            raise forms.ValidationError("A devolução não pode ser antes da retirada.")
+        return dados

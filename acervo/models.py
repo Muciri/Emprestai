@@ -1,6 +1,8 @@
 from django.contrib.auth.models import AbstractUser
 from django.core.validators import MinValueValidator
 from django.db import models
+from django.db.models import Q
+from django.utils import timezone
 
 
 class Usuario(AbstractUser):
@@ -21,6 +23,32 @@ class Categoria(models.Model):
         return self.nome
 
 
+class EquipamentoQuerySet(models.QuerySet):
+    def disponiveis(self, inicio, fim):
+        reservas = Emprestimo.objects.filter(
+            Q(
+                status__in=[
+                    Emprestimo.Status.PENDENTE,
+                    Emprestimo.Status.APROVADO,
+                    Emprestimo.Status.EM_ANDAMENTO,
+                ],
+                data_retirada_prevista__lte=fim,
+                data_devolucao_prevista__gte=inicio,
+            )
+            # atrasado: o item não voltou, então bloqueia qualquer período
+            | Q(
+                status=Emprestimo.Status.EM_ANDAMENTO,
+                data_devolucao_prevista__lt=timezone.localdate(),
+            )
+        )
+        manutencoes_abertas = Manutencao.objects.filter(data_fim__isnull=True)
+        return (
+            self.filter(fora_de_uso=False)
+            .exclude(pk__in=reservas.values("equipamento"))
+            .exclude(pk__in=manutencoes_abertas.values("equipamento"))
+        )
+
+
 class Equipamento(models.Model):
     nome = models.CharField(max_length=150)
     codigo_patrimonio = models.CharField(max_length=50, unique=True)
@@ -28,6 +56,8 @@ class Equipamento(models.Model):
         Categoria, on_delete=models.PROTECT, related_name="equipamentos"
     )
     fora_de_uso = models.BooleanField(default=False)
+
+    objects = EquipamentoQuerySet.as_manager()
 
     def __str__(self):
         return f"{self.nome} ({self.codigo_patrimonio})"

@@ -11,6 +11,9 @@
     {% if user.is_authenticated %}
       <nav>
         <a href="{% url 'inicio' %}">Início</a>
+        {% if user.tipo == user.Tipo.SOLICITANTE %}
+          <a href="{% url 'disponiveis' %}">Equipamentos disponíveis</a>
+        {% endif %}
         {% if user.tipo == user.Tipo.ADMINISTRADOR %}
           <a href="{% url 'categorias' %}">Categorias</a>
         {% endif %}
