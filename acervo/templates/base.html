@@ -11,6 +11,9 @@
     {% if user.is_authenticated %}
       <nav>
         <a href="{% url 'inicio' %}">Início</a>
+        {% if user.tipo == user.Tipo.ADMINISTRADOR %}
+          <a href="{% url 'categorias' %}">Categorias</a>
+        {% endif %}
       </nav>
       <span>{{ user.get_full_name|default:user.username }} ({{ user.get_tipo_display }})</span>
       <form method="post" action="{% url 'sair' %}">

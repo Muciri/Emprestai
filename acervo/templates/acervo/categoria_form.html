@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block titulo %}{{ categoria|default:"Nova categoria" }} | Emprestaí{% endblock %}
+
+{% block conteudo %}
+  <h1>{{ categoria|default:"Nova categoria" }}</h1>
+  {% if categoria %}
+    <p>As novas regras valem para os pedidos feitos depois da alteração. Os pedidos e empréstimos que já existem continuam com as regras de quando foram feitos.</p>
+  {% endif %}
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Salvar</button>
+    <a href="{% url 'categorias' %}">Voltar</a>
+  </form>
+{% endblock %}
