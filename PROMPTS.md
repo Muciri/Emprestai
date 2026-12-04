@@ -131,8 +131,21 @@ Resultado: aceito como veio.
 ## 2026-12-04 - Murilo - Codex - história 5, decisão de pedidos
 
 Prompt:
-> Implemente a História 5: como gestor do acervo, quero aprovar ou negar os pedidos de empréstimo. Crie a regra de negócio nos models, as telas e URLs para listar e decidir pedidos pendentes e os testes unitários e de integração, seguindo os padrões já usados no projeto. Apenas gestores podem tomar essas decisões. Ao aprovar, recuse o pedido se o solicitante tiver algum equipamento com devolução em atraso e informe qual item está pendente. Permita negar um pedido e registre quem aprovou ou negou, usando os campos existentes quando fizer sentido.&#x20;
+> Implemente a História 5: como gestor do acervo, quero aprovar ou negar os pedidos de empréstimo. Crie a regra de negócio nos models, as telas e URLs para listar e decidir pedidos pendentes e os testes unitários e de integração, seguindo os padrões já usados no projeto. Apenas gestores podem tomar essas decisões. Ao aprovar, recuse o pedido se o solicitante tiver algum equipamento com devolução em atraso e informe qual item está pendente. Permita negar um pedido e registre quem aprovou ou negou, usando os campos existentes quando fizer sentido.
 >
-> Atualize também o README e o `PROMPTS.md` conforme as instruções do projeto. ⏹
+> Atualize também o README e o `PROMPTS.md` conforme as instruções do projeto.
 
-Resultado: implementação concluída conforme solicitado.
+Resultado: aceito com ajustes: a revisão do PR #13 pediu rotas separadas para aprovar e negar, os testes do model em arquivo próprio e a limpeza desta entrada.
+
+## 2026-12-04 - Murilo - Codex - ajustes da revisão do PR 13
+
+Prompt:
+> Na branch feat/gestao-pedidos-emprestimo (PR #13, história 5), corrija os pontos da revisão sem mudar o comportamento que já está certo:
+>
+> 1. Em acervo/views.py, a view decidir_pedido nega o pedido para qualquer valor de decisao diferente de "aprovar", então um POST para /pedidos/5/xyz/ nega o pedido 5. Troque a rota genérica pedidos/<int:pk>/<str:decisao>/ por duas rotas, pedidos/<int:pk>/aprovar/ (name aprovar_pedido) e pedidos/<int:pk>/negar/ (name negar_pedido), cada uma com a sua view, as duas com @perfil(Usuario.Tipo.GESTOR) e @require_POST. Atualize o template pedidos_pendentes.html e os testes de integração para usar os novos nomes. Acrescente um teste mostrando que um POST para /pedidos/<pk>/xyz/ responde 404 e não muda o status do pedido no banco.
+> 2. Mova os testes unitários de aprovar() e negar() de acervo/tests/unit/test_meus_emprestimos.py para um arquivo novo, acervo/tests/unit/test_decisao_pedido.py. Em test_meus_emprestimos.py devem ficar só os testes das histórias 3 e 4. Atualize o caminho na tabela "Recusas" do README.
+> 3. No PROMPTS.md, na entrada da história 5, apague as sobras de cópia &#x20; e ⏹ do prompt. Troque o resultado pelo texto indicado e acrescente uma entrada nova com este prompt e resultado "aceito como veio.".
+>
+> Siga o AGENTS.md: regra no model, testes em unit/ e integration/, sem travessão nem traço médio. No fim, rode uv run manage.py test --shuffle e uv run pre-commit run --all-files, os dois precisam passar com cobertura acima de 95%. Não faça commit. Me explique o que mudou.
+
+Resultado: aceito como veio.

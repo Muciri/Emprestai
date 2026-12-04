@@ -76,7 +76,7 @@ Cada pessoa entra em `/entrar/` e vê no menu só as telas do seu perfil. Uma te
 | História | O que é recusado | Onde está | Testes |
 |---|---|---|---|
 | 2 | Pedido de um equipamento emprestado, reservado ou em manutenção em algum dia do período | `Emprestimo.clean()`, que usa `Equipamento.objects.disponiveis()`, em `acervo/models.py` | `acervo/tests/unit/test_pedido.py` e `acervo/tests/integration/test_pedido.py` |
-| 5 | Aprovação para quem tem devolução em atraso | `Emprestimo.aprovar()`, que consulta `Emprestimo.objects.atrasados()`, em `acervo/models.py` | `acervo/tests/unit/test_meus_emprestimos.py` e `acervo/tests/integration/test_pedidos_pendentes.py` |
+| 5 | Aprovação para quem tem devolução em atraso | `Emprestimo.aprovar()`, que consulta `Emprestimo.objects.atrasados()`, em `acervo/models.py` | `acervo/tests/unit/test_decisao_pedido.py` e `acervo/tests/integration/test_pedidos_pendentes.py` |
 | 6 | Entrega acima do limite de itens da categoria | a fazer | a fazer |
 
 Na história 2, o pedido pendente já reserva o equipamento, e a mensagem diz o motivo da recusa: fora de uso, em manutenção, ou já emprestado ou reservado. O mesmo `clean()` também recusa retirada antes de hoje e período maior que o prazo máximo da categoria.

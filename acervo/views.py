@@ -135,15 +135,23 @@ def pedidos_pendentes(request):
 
 @perfil(Usuario.Tipo.GESTOR)
 @require_POST
-def decidir_pedido(request, pk, decisao):
+def aprovar_pedido(request, pk):
     pedido = get_object_or_404(Emprestimo, pk=pk)
     try:
-        if decisao == "aprovar":
-            pedido.aprovar(request.user)
-            messages.success(request, f"Pedido de {pedido.equipamento} aprovado.")
-        else:
-            pedido.negar(request.user)
-            messages.success(request, f"Pedido de {pedido.equipamento} negado.")
+        pedido.aprovar(request.user)
+        messages.success(request, f"Pedido de {pedido.equipamento} aprovado.")
+    except ValidationError as erro:
+        messages.error(request, erro.messages[0])
+    return redirect("pedidos_pendentes")
+
+
+@perfil(Usuario.Tipo.GESTOR)
+@require_POST
+def negar_pedido(request, pk):
+    pedido = get_object_or_404(Emprestimo, pk=pk)
+    try:
+        pedido.negar(request.user)
+        messages.success(request, f"Pedido de {pedido.equipamento} negado.")
     except ValidationError as erro:
         messages.error(request, erro.messages[0])
     return redirect("pedidos_pendentes")

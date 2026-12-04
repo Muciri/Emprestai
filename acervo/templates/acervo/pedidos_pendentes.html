@@ -16,10 +16,10 @@
           <td>{{ pedido.data_retirada_prevista|date:"d/m/Y" }}</td>
           <td>{{ pedido.data_devolucao_prevista|date:"d/m/Y" }}</td>
           <td>
-            <form method="post" action="{% url 'decidir_pedido' pedido.pk 'aprovar' %}">
+            <form method="post" action="{% url 'aprovar_pedido' pedido.pk %}">
               {% csrf_token %}<button type="submit">Aprovar</button>
             </form>
-            <form method="post" action="{% url 'decidir_pedido' pedido.pk 'negar' %}">
+            <form method="post" action="{% url 'negar_pedido' pedido.pk %}">
               {% csrf_token %}<button type="submit">Negar</button>
             </form>
           </td>

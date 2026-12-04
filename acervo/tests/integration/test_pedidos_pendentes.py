@@ -36,9 +36,8 @@ class PedidosPendentesTests(TestCase):
 
     def decidir(self, pedido, decisao, usuario=None):
         self.client.force_login(usuario or self.gestor)
-        return self.client.post(
-            reverse("decidir_pedido", args=[pedido.pk, decisao]), follow=True
-        )
+        name = "aprovar_pedido" if decisao == "aprovar" else "negar_pedido"
+        return self.client.post(reverse(name, args=[pedido.pk]), follow=True)
 
     def test_lista_mostra_somente_pedidos_pendentes(self):
         pendente = self.emprestimo(
@@ -106,7 +105,7 @@ class PedidosPendentesTests(TestCase):
                 self.assertEqual(self.client.get(self.url).status_code, 403)
                 self.assertEqual(
                     self.client.post(
-                        reverse("decidir_pedido", args=[pedido.pk, "aprovar"])
+                        reverse("aprovar_pedido", args=[pedido.pk])
                     ).status_code,
                     403,
                 )
@@ -121,16 +120,24 @@ class PedidosPendentesTests(TestCase):
         self.client.force_login(self.gestor)
 
         self.assertEqual(
-            self.client.get(
-                reverse("decidir_pedido", args=[pedido.pk, "aprovar"])
-            ).status_code,
+            self.client.get(reverse("aprovar_pedido", args=[pedido.pk])).status_code,
             405,
         )
         self.assertEqual(
-            self.client.post(
-                reverse("decidir_pedido", args=[9999, "aprovar"])
-            ).status_code,
+            self.client.post(reverse("aprovar_pedido", args=[9999])).status_code,
             404,
         )
+        pedido.refresh_from_db()
+        self.assertEqual(pedido.status, Emprestimo.Status.PENDENTE)
+
+    def test_url_de_decisao_invalida_nao_altera_pedido(self):
+        pedido = self.emprestimo(
+            self.camera, Emprestimo.Status.PENDENTE, self.hoje + timedelta(days=3)
+        )
+        self.client.force_login(self.gestor)
+
+        resposta = self.client.post(f"/pedidos/{pedido.pk}/xyz/")
+
+        self.assertEqual(resposta.status_code, 404)
         pedido.refresh_from_db()
         self.assertEqual(pedido.status, Emprestimo.Status.PENDENTE)
