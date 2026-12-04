@@ -36,6 +36,19 @@ O sistema tem três tipos de usuário: o **solicitante**, que pede e devolve equ
 10. Como administrador, quero ver um relatório dos empréstimos em atraso e dos equipamentos mais usados, para cobrar devoluções e decidir o que repor.
     - **Critério:** o relatório pode ser filtrado por categoria e por período.
 
+## Como rodar
+
+```sh
+docker compose up
+```
+
+| Serviço | Porta | Acesso |
+|---|---|---|
+| web (Django) | 8000 | http://localhost:8000/admin/ |
+| db (PostgreSQL) | 5432 | só entre os contêineres |
+
+As migrações rodam sozinhas ao subir. O `.env` é opcional: para trocar usuário ou senha do banco, copie o `.env.example` para `.env`.
+
 ## Qualidade
 
 Cada integrante instala os hooks uma vez:
