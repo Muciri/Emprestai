@@ -44,10 +44,42 @@ docker compose up
 
 | Serviço | Porta | Acesso |
 |---|---|---|
-| web (Django) | 8000 | http://localhost:8000/admin/ |
+| web (Django) | 8000 | http://localhost:8000/ |
 | db (PostgreSQL) | 5432 | só entre os contêineres |
 
 As migrações rodam sozinhas ao subir. O `.env` é opcional: para trocar usuário ou senha do banco, copie o `.env.example` para `.env`.
+
+## Telas por perfil
+
+Cada pessoa entra em `/entrar/` e vê no menu só as telas do seu perfil. Uma tela de outro perfil responde 403, e um pedido de outra pessoa responde 404.
+
+| Perfil | Tela | Endereço | História |
+|---|---|---|---|
+| Solicitante | Equipamentos disponíveis, com filtro por categoria e período e o link "Pedir" | `/disponiveis/` | 1 e 2 |
+| Solicitante | Meus empréstimos, com os atrasados destacados e o cancelamento | `/meus-emprestimos/` | 3 e 4 |
+| Administrador | Categorias, com o prazo máximo e o limite de itens de cada uma | `/categorias/` | 9 |
+
+## Recusas
+
+| História | O que é recusado | Onde está | Testes |
+|---|---|---|---|
+| 2 | Pedido de um equipamento emprestado, reservado ou em manutenção em algum dia do período | `Emprestimo.clean()`, que usa `Equipamento.objects.disponiveis()`, em `acervo/models.py` | `acervo/tests/unit/test_pedido.py` e `acervo/tests/integration/test_pedido.py` |
+| 5 | Aprovação para quem tem devolução em atraso | a fazer | a fazer |
+| 6 | Entrega acima do limite de itens da categoria | a fazer | a fazer |
+
+Na história 2, o pedido pendente já reserva o equipamento, e a mensagem diz o motivo da recusa: fora de uso, em manutenção, ou já emprestado ou reservado. O mesmo `clean()` também recusa retirada antes de hoje e período maior que o prazo máximo da categoria.
+
+## Testes e cobertura
+
+```sh
+uv run manage.py test --shuffle
+uv run coverage run manage.py test --shuffle
+uv run coverage report
+```
+
+O `uv run coverage html` gera o relatório detalhado em `htmlcov/`. Os testes ficam em `acervo/tests/unit/`, que testam models e formulários direto, sem passar por URL, e em `acervo/tests/integration/`, que fazem a requisição pelo `Client` do Django até o banco. Os testes de autorização conferem a resposta e também o banco.
+
+Cobertura atual: 100% (04/12/2026).
 
 ## Qualidade
 
