@@ -23,8 +23,11 @@ class EntregaIntegrationTests(TestCase):
         cls.camera = Equipamento.objects.create(
             nome="Câmera", codigo_patrimonio="CAM-1", categoria=cls.categoria
         )
+        categoria_drones = Categoria.objects.create(
+            nome="Drones", prazo_maximo_dias=10, limite_itens=1
+        )
         cls.drone = Equipamento.objects.create(
-            nome="Drone", codigo_patrimonio="DRO-1", categoria=cls.categoria
+            nome="Drone", codigo_patrimonio="DRO-1", categoria=categoria_drones
         )
         cls.hoje = timezone.localdate()
 
@@ -53,8 +56,8 @@ class EntregaIntegrationTests(TestCase):
         self.assertIsNotNone(emprestimo.data_entrega)
 
     def test_recusa_acima_do_limite_preserva_estado(self):
-        self.emprestimo(self.drone, Emprestimo.Status.EM_ANDAMENTO)
-        self.emprestimo(self.drone, Emprestimo.Status.EM_ANDAMENTO)
+        self.emprestimo(self.camera, Emprestimo.Status.EM_ANDAMENTO)
+        self.emprestimo(self.camera, Emprestimo.Status.EM_ANDAMENTO)
         pedido = self.emprestimo()
         self.client.force_login(self.gestor)
 

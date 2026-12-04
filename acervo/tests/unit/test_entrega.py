@@ -51,7 +51,7 @@ class EntregaTests(TestCase):
         self.assertEqual(pedido.status, Emprestimo.Status.APROVADO)
         self.assertIsNone(pedido.data_entrega)
 
-    def test_conta_emprestimos_de_outras_categorias(self):
+    def test_emprestimos_de_outras_categorias_nao_contam(self):
         outra = Categoria.objects.create(
             nome="Drones", prazo_maximo_dias=10, limite_itens=1
         )
@@ -62,12 +62,11 @@ class EntregaTests(TestCase):
         self.emprestimo(drone, Emprestimo.Status.EM_ANDAMENTO)
         pedido = self.emprestimo()
 
-        with self.assertRaisesMessage(ValidationError, "categoria Câmeras"):
-            pedido.registrar_entrega()
+        pedido.registrar_entrega()
 
         pedido.refresh_from_db()
-        self.assertEqual(pedido.status, Emprestimo.Status.APROVADO)
-        self.assertIsNone(pedido.data_entrega)
+        self.assertEqual(pedido.status, Emprestimo.Status.EM_ANDAMENTO)
+        self.assertIsNotNone(pedido.data_entrega)
 
     def test_pendentes_e_aprovados_nao_contam(self):
         self.emprestimo(status=Emprestimo.Status.PENDENTE)

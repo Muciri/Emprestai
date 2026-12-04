@@ -207,7 +207,9 @@ class Emprestimo(models.Model):
             )
         em_posse = (
             Emprestimo.objects.filter(
-                solicitante=self.solicitante, status=self.Status.EM_ANDAMENTO
+                solicitante=self.solicitante,
+                status=self.Status.EM_ANDAMENTO,
+                equipamento__categoria_id=self.equipamento.categoria_id,
             )
             .exclude(pk=self.pk)
             .count()

@@ -78,6 +78,17 @@ class PedidosPendentesTests(TestCase):
         self.assertEqual(pedido.status, Emprestimo.Status.NEGADO)
         self.assertEqual(pedido.aprovado_por, self.gestor)
 
+    def test_negar_pedido_ja_aprovado_exibe_erro_e_preserva_status(self):
+        pedido = self.emprestimo(
+            self.camera, Emprestimo.Status.APROVADO, self.hoje + timedelta(days=3)
+        )
+
+        resposta = self.decidir(pedido, "negar")
+
+        self.assertContains(resposta, "Só pedidos pendentes podem ser decididos.")
+        pedido.refresh_from_db()
+        self.assertEqual(pedido.status, Emprestimo.Status.APROVADO)
+
     def test_aprovacao_recusada_com_item_atrasado(self):
         atrasado = self.emprestimo(
             self.drone, Emprestimo.Status.EM_ANDAMENTO, self.hoje - timedelta(days=1)

@@ -6,7 +6,7 @@
   <h1>Empréstimos aprovados</h1>
   <table>
     <thead>
-      <tr><th>Solicitante</th><th>Equipamento</th><th>Categoria</th><th>Entrega</th></tr>
+      <tr><th>Solicitante</th><th>Equipamento</th><th>Categoria</th><th>Retirada</th><th>Entrega</th></tr>
     </thead>
     <tbody>
       {% for emprestimo in emprestimos %}
@@ -14,6 +14,7 @@
           <td>{{ emprestimo.solicitante.get_full_name|default:emprestimo.solicitante.username }}</td>
           <td>{{ emprestimo.equipamento }}</td>
           <td>{{ emprestimo.equipamento.categoria }}</td>
+          <td>{{ emprestimo.data_retirada_prevista|date:"d/m/Y" }}</td>
           <td>
             <form method="post" action="{% url 'registrar_entrega' emprestimo.pk %}">
               {% csrf_token %}<button type="submit">Registrar entrega</button>
@@ -21,7 +22,7 @@
           </td>
         </tr>
       {% empty %}
-        <tr><td colspan="4">Não há empréstimos aprovados aguardando entrega.</td></tr>
+        <tr><td colspan="5">Não há empréstimos aprovados aguardando entrega.</td></tr>
       {% endfor %}
     </tbody>
   </table>
