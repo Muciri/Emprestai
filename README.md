@@ -47,6 +47,8 @@ uv run pre-commit install --install-hooks
 
 O `pip-audit` lê o `pyproject.toml` (argumento `.`), como no exemplo da especificação. É o caminho mais simples, sem arquivo gerado para manter. Em troca, ele audita as faixas declaradas, e não as versões exatas do `uv.lock`.
 
+O pipeline em `.github/workflows/ci.yml` roda a cada push e pull request. Como o `pre-commit run --all-files` não passa pelo hook `commit-msg`, um passo separado lista com `git rev-list` os commits que chegaram e aplica o mesmo hook em cada mensagem. Os commits de merge ficam de fora dessa checagem. A cobertura aparece no resumo da execução.
+
 ## Integrantes
 
 - Francisco Viana Maia Neto ([franciscovmn](https://github.com/franciscovmn))

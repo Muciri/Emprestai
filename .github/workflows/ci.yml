@@ -1,0 +1,45 @@
+name: ci
+
+on: [push, pull_request]
+
+jobs:
+  qualidade:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: astral-sh/setup-uv@v10.4.1
+
+      - name: Dependências
+        run: uv sync --locked
+
+      - name: Esteira
+        run: uv run pre-commit run --all-files --show-diff-on-failure
+
+      - name: Mensagens de commit
+        env:
+          ANTES: ${{ github.event.pull_request.base.sha || github.event.before }}
+          DEPOIS: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          # em branch nova o GitHub não informa o commit anterior
+          if ! git cat-file -e "$ANTES^{commit}" 2>/dev/null; then
+            ANTES=$(git merge-base origin/main "$DEPOIS")
+            if [ "$ANTES" = "$DEPOIS" ]; then
+              ANTES="$DEPOIS~1"
+            fi
+          fi
+
+          for commit in $(git rev-list --no-merges "$ANTES..$DEPOIS"); do
+            git log -1 --format='%h %s' "$commit"
+            git log -1 --format=%B "$commit" > "$RUNNER_TEMP/mensagem"
+            uv run pre-commit run conventional-pre-commit \
+              --hook-stage commit-msg \
+              --commit-msg-filename "$RUNNER_TEMP/mensagem"
+          done
+
+      - name: Testes e cobertura
+        run: |
+          uv run coverage run manage.py test --shuffle
+          uv run coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
