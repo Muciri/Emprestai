@@ -4,7 +4,7 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from acervo.models import Categoria, Emprestimo, Equipamento, Usuario
+from acervo.models import Categoria, Emprestimo, Equipamento, Manutencao, Usuario
 
 
 class EntregaIntegrationTests(TestCase):
@@ -67,6 +67,26 @@ class EntregaIntegrationTests(TestCase):
         pedido.refresh_from_db()
         self.assertEqual(pedido.status, Emprestimo.Status.APROVADO)
         self.assertIsNone(pedido.data_entrega)
+
+    def test_recusa_entrega_em_manutencao_e_aceita_depois_da_liberacao(self):
+        pedido = self.emprestimo()
+        manutencao = Manutencao.abrir(self.camera, "Reparo", self.gestor)
+        self.client.force_login(self.gestor)
+
+        recusada = self.client.post(self.url_entrega(pedido), follow=True)
+
+        self.assertContains(recusada, "está em manutenção")
+        pedido.refresh_from_db()
+        self.assertEqual(pedido.status, Emprestimo.Status.APROVADO)
+        self.assertIsNone(pedido.data_entrega)
+
+        manutencao.liberar(self.gestor)
+        aceita = self.client.post(self.url_entrega(pedido), follow=True)
+
+        self.assertContains(aceita, "Entrega de Câmera (CAM-1) registrada.")
+        pedido.refresh_from_db()
+        self.assertEqual(pedido.status, Emprestimo.Status.EM_ANDAMENTO)
+        self.assertIsNotNone(pedido.data_entrega)
 
     def test_solicitante_e_administrador_recebem_403_sem_mudar_banco(self):
         pedido = self.emprestimo()
