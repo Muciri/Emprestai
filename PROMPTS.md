@@ -255,4 +255,26 @@ Prompt:
 > 9. Sem travessão nem traço médio em código, textos e documentos (regra do AGENTS.md).
 > 10. No fim, rode uv run ruff format ., depois uv run manage.py test --shuffle e uv run pre-commit run --all-files. Os três precisam passar. Não faça commit. Me explique o que mudou e que decisões você tomou.
 
-Resultado: aceito como veio.
+Resultado: aceito após ajustes.
+
+## 2026-12-05 - Murilo - Codex - ajustes da revisão do PR 16
+
+Prompt:
+> As duas correções do código estão certas:
+> - O teste do histórico usa `timezone.localtime`, então não falha mais depois das 21h.
+> - `registrar_entrega()` recusa equipamento fora de uso ou em manutenção, com teste do caminho recusado e do aceito depois de `liberar()`, conferindo o banco.
+>
+> Simulei o merge no `main`: 135 testes passam, a cobertura fica em 100% e o ruff não aponta nada.
+>
+> O problema ficou na resolução dos conflitos. O commit `ea57af2` copiou o código do #15 para a branch, em vez de fazer um merge do `main`, e isso quebra dois arquivos quando o PR entra:
+>
+> 1. README: a tabela "Telas por perfil" quebrou. As linhas da história 7 (`/emprestimos-em-andamento/`) e da 8 (`/manutencoes/`) sumiram, e no lugar delas entraram as duas linhas da "Situação" (`- Implementadas: ...`) no meio da tabela. A tabela precisa ter as duas telas.
+> 2. PROMPTS.md: entrada duplicada e entrada faltando. Depois do merge, a entrada "história 7, registro de devolução" aparece duas vezes, uma vinda do `main` e outra copiada na branch. Também falta a entrada "ajustes da revisão do PR 16", com o prompt da correção e a linha "Resultado:".
+>
+> Como corrigir:
+> 1. `git fetch origin && git merge origin/main -m "chore: traz a main para a branch de manutencao"`
+> 2. Arrumar a tabela do README e a "Situação" (1 a 9 implementadas, falta a 10).
+> 3. Deixar uma única entrada da história 7 no `PROMPTS.md` e acrescentar a dos ajustes do PR 16.
+> 4. `uv run manage.py test --shuffle` e `uv run pre-commit run --all-files`, depois commit `docs: corrige readme e prompts apos merge da main` e push.
+
+Resultado: aceito após ajustes.

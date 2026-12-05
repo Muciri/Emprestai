@@ -70,8 +70,8 @@ Cada pessoa entra em `/entrar/` e vê no menu só as telas do seu perfil. Uma te
 | Solicitante | Meus empréstimos, com os atrasados destacados e o cancelamento | `/meus-emprestimos/` | 3 e 4 |
 | Gestor do acervo | Pedidos pendentes, com ações para aprovar ou negar | `/pedidos-pendentes/` | 5 |
 | Gestor do acervo | Empréstimos aprovados, com registro da entrega | `/emprestimos-aprovados/` | 6 |
-- Implementadas: 1, 2, 3, 4, 5, 6, 7, 8 e 9
-- Ainda não implementadas, em desenvolvimento: 10
+| Gestor do acervo | Empréstimos em andamento, com registro de devolução | `/emprestimos-em-andamento/` | 7 |
+| Gestor do acervo | Manutenções, com registro, liberação e histórico por equipamento | `/manutencoes/` | 8 |
 | Administrador | Categorias, com o prazo máximo e o limite de itens de cada uma | `/categorias/` | 9 |
 
 ## Recusas
