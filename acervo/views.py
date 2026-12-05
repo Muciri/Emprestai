@@ -6,7 +6,13 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from acervo.forms import CategoriaForm, DisponiveisForm, ManutencaoForm, PedidoForm
+from acervo.forms import (
+    CategoriaForm,
+    DevolucaoForm,
+    DisponiveisForm,
+    ManutencaoForm,
+    PedidoForm,
+)
 from acervo.models import Categoria, Emprestimo, Equipamento, Manutencao, Usuario
 
 
@@ -197,6 +203,20 @@ def manutencoes(request):
 
 
 @perfil(Usuario.Tipo.GESTOR)
+def emprestimos_em_andamento(request):
+    emprestimos = (
+        Emprestimo.objects.filter(status=Emprestimo.Status.EM_ANDAMENTO)
+        .select_related("solicitante", "equipamento")
+        .order_by("data_devolucao_prevista")
+    )
+    return render(
+        request,
+        "acervo/emprestimos_em_andamento.html",
+        {"emprestimos": emprestimos},
+    )
+
+
+@perfil(Usuario.Tipo.GESTOR)
 def registrar_manutencao(request, pk):
     equipamento = get_object_or_404(Equipamento, pk=pk)
     form = ManutencaoForm(request.POST or None)
@@ -236,4 +256,31 @@ def historico_manutencao(request, pk):
         request,
         "acervo/historico_manutencao.html",
         {"equipamento": equipamento, "manutencoes": registros},
+    )
+
+
+@perfil(Usuario.Tipo.GESTOR)
+def registrar_devolucao(request, pk):
+    emprestimo = get_object_or_404(
+        Emprestimo.objects.select_related("equipamento__categoria"), pk=pk
+    )
+    form = DevolucaoForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        try:
+            emprestimo.registrar_devolucao(
+                request.user,
+                form.cleaned_data["condicao"],
+                form.cleaned_data["observacoes"],
+            )
+        except ValidationError as erro:
+            form.add_error(None, erro)
+        else:
+            messages.success(
+                request, f"Devolução de {emprestimo.equipamento} registrada."
+            )
+            return redirect("emprestimos_em_andamento")
+    return render(
+        request,
+        "acervo/registrar_devolucao.html",
+        {"form": form, "emprestimo": emprestimo},
     )

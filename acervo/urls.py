@@ -40,4 +40,14 @@ urlpatterns = [
         views.historico_manutencao,
         name="historico_manutencao",
     ),
+    path(
+        "emprestimos-em-andamento/",
+        views.emprestimos_em_andamento,
+        name="emprestimos_em_andamento",
+    ),
+    path(
+        "emprestimos/<int:pk>/devolver/",
+        views.registrar_devolucao,
+        name="registrar_devolucao",
+    ),
 ]

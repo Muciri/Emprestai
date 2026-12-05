@@ -1,7 +1,7 @@
 from django import forms
 from django.utils import timezone
 
-from acervo.models import Categoria, Emprestimo, Manutencao
+from acervo.models import Categoria, Devolucao, Emprestimo, Manutencao
 
 
 class CategoriaForm(forms.ModelForm):
@@ -57,3 +57,10 @@ class ManutencaoForm(forms.ModelForm):
         model = Manutencao
         fields = ["motivo"]
         labels = {"motivo": "Motivo da manutenção"}
+
+
+class DevolucaoForm(forms.ModelForm):
+    class Meta:
+        model = Devolucao
+        fields = ["condicao", "observacoes"]
+        labels = {"condicao": "Condição", "observacoes": "Observações"}

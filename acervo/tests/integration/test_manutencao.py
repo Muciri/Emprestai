@@ -150,8 +150,12 @@ class ManutencaoIntegrationTests(TestCase):
         self.assertContains(lista, "Em aberto")
         self.assertContains(historico, "Primeiro período")
         self.assertContains(historico, "Segundo período")
-        self.assertContains(historico, antiga.data_inicio.strftime("%d/%m/%Y"))
-        self.assertContains(historico, aberta.data_inicio.strftime("%d/%m/%Y"))
+        self.assertContains(
+            historico, timezone.localtime(antiga.data_inicio).strftime("%d/%m/%Y")
+        )
+        self.assertContains(
+            historico, timezone.localtime(aberta.data_inicio).strftime("%d/%m/%Y")
+        )
 
     def test_historico_de_equipamento_inexistente_retorna_404(self):
         self.client.force_login(self.gestor)
