@@ -182,6 +182,25 @@ Prompt:
 
 Resultado: aceito com ajustes.
 
+## 2026-12-04 - Murilo - Codex - dados iniciais de demonstração
+
+Prompt:
+> Antes de começar, atualize a branch `main` e crie uma branch para esta tarefa:
+> ```css
+> git checkout main
+> git pull
+> git checkout -b chore/dados-iniciais
+> ```
+>
+> Implemente um comando de gerenciamento Django para carregar dados iniciais do Emprestaí e faça com que ele rode automaticamente no Docker Compose, para que o sistema fique pronto para uso após `docker compose up`.
+>
+> Primeiro, confira os models, as telas e as convenções existentes no projeto. Crie dados úteis para demonstração, como categorias, equipamentos e contas dos três perfis. Use nomes, senhas e exemplos claramente identificados como demonstração, sem incluir dados pessoais reais. O comando deve poder ser executado mais de uma vez sem duplicar registros nem sobrescrever alterações feitas nos dados existentes.
+>
+> Configure o Compose para executar o comando após as migrações e antes de iniciar o servidor web. Preserve a inicialização correta do banco e aguarde sua disponibilidade conforme o padrão já usado no projeto. `docker compose up` deve continuar sendo o único comando necessário para iniciar o sistema.
+>
+> Escreva testes para o comando, cobrindo a criação dos dados esperados e uma segunda execução sem duplicações ou sobrescrita de dados existentes. Siga os padrões de testes do projeto, com `TestCase` do Django, separando testes unitários e de integração conforme apropriado. Confira também a configuração do Compose e documente no README as contas e credenciais de demonstração, deixando claro que são apenas para desenvolvimento e demonstração.
+>
+> Registre o prompt no `PROMPTS.md` conforme as instruções do projeto, deixando a linha “Resultado:” para eu preencher. Não faça commit. Ao final, rode os comandos de qualidade e testes definidos no `AGENTS.md` e explique o que foi alterado e os resultados.
 ## 2026-12-04 - Murilo - Codex - história 7, registro de devolução
 
 Prompt:
@@ -195,7 +214,7 @@ Prompt:
 > - Se devolucao.precisa_manutencao for verdadeiro (danificado ou com defeito), crie uma Manutencao aberta, ligada ao equipamento e à devolução, com registrado_por=gestor e um motivo com a condição e as observações.
 > - Tudo dentro de transaction.atomic(), para não ficar devolução sem status atualizado.
 > - Não mexa em Equipamento.objects.disponiveis(): ele já esconde equipamento com manutenção aberta. Confirme isso com teste.
->
+> 
 > Tela e URLs, só para o gestor (use o decorador perfil, como nas outras views):
 > - emprestimos-em-andamento/ (name emprestimos_em_andamento): lista os empréstimos EM_ANDAMENTO com solicitante, equipamento, data da entrega e devolução prevista, com os atrasados destacados pela classe atrasado que já existe no base.html. Cada linha tem o link "Registrar devolução".
 > - emprestimos/<int:pk>/devolver/ (name registrar_devolucao): GET mostra um formulário com condição e observações; POST registra e volta para a lista com mensagem de sucesso, ou mostra o erro. Use um forms.ModelForm de Devolucao com condicao e observacoes. Responda 404 para empréstimo inexistente.
