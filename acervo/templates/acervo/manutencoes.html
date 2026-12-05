@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block titulo %}Manutenções | Emprestaí{% endblock %}
+
+{% block conteudo %}
+  <h1>Manutenções</h1>
+  <table>
+    <thead>
+      <tr><th>Equipamento</th><th>Motivo</th><th>Início</th><th>Liberação</th><th>Situação</th><th>Ação</th></tr>
+    </thead>
+    <tbody>
+      {% for manutencao in manutencoes %}
+        <tr>
+          <td>{{ manutencao.equipamento }}</td>
+          <td>{{ manutencao.motivo }}</td>
+          <td>{{ manutencao.data_inicio|date:"d/m/Y H:i" }}</td>
+          <td>{{ manutencao.data_fim|date:"d/m/Y H:i"|default:"-" }}</td>
+          <td>{% if manutencao.data_fim %}Encerrada{% else %}Em aberto{% endif %}</td>
+          <td>
+            {% if not manutencao.data_fim %}
+              <form method="post" action="{% url 'liberar_manutencao' manutencao.pk %}">
+                {% csrf_token %}<button type="submit">Liberar equipamento</button>
+              </form>
+            {% endif %}
+            <a href="{% url 'historico_manutencao' manutencao.equipamento_id %}">Histórico</a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6">Nenhuma manutenção registrada.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h2>Enviar equipamento para manutenção</h2>
+  <ul>
+    {% for equipamento in equipamentos %}
+      <li>
+        {{ equipamento }}
+        <a href="{% url 'registrar_manutencao' equipamento.pk %}">Registrar manutenção</a>
+        <a href="{% url 'historico_manutencao' equipamento.pk %}">Histórico</a>
+      </li>
+    {% empty %}
+      <li>Nenhum equipamento cadastrado.</li>
+    {% endfor %}
+  </ul>
+{% endblock %}

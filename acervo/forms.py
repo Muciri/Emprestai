@@ -1,7 +1,7 @@
 from django import forms
 from django.utils import timezone
 
-from acervo.models import Categoria, Emprestimo
+from acervo.models import Categoria, Devolucao, Emprestimo, Manutencao
 
 
 class CategoriaForm(forms.ModelForm):
@@ -68,3 +68,17 @@ class RelatorioForm(forms.Form):
                 "A data final não pode ser antes da data inicial."
             )
         return dados
+
+
+class ManutencaoForm(forms.ModelForm):
+    class Meta:
+        model = Manutencao
+        fields = ["motivo"]
+        labels = {"motivo": "Motivo da manutenção"}
+
+
+class DevolucaoForm(forms.ModelForm):
+    class Meta:
+        model = Devolucao
+        fields = ["condicao", "observacoes"]
+        labels = {"condicao": "Condição", "observacoes": "Observações"}

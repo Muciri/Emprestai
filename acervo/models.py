@@ -1,7 +1,7 @@
 from django.contrib.auth.models import AbstractUser
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
-from django.db import models
+from django.db import models, transaction
 from django.db.models import Count, Q
 from django.utils import timezone
 
@@ -244,6 +244,14 @@ class Emprestimo(models.Model):
             raise ValidationError(
                 "Só empréstimos aprovados podem ter a entrega registrada."
             )
+        if self.equipamento.fora_de_uso:
+            raise ValidationError(
+                f"A entrega foi recusada: {self.equipamento} está fora de uso."
+            )
+        if self.equipamento.manutencoes.filter(data_fim__isnull=True).exists():
+            raise ValidationError(
+                f"A entrega foi recusada: {self.equipamento} está em manutenção."
+            )
         em_posse = (
             Emprestimo.objects.filter(
                 solicitante=self.solicitante,
@@ -261,6 +269,32 @@ class Emprestimo(models.Model):
         self.status = self.Status.EM_ANDAMENTO
         self.data_entrega = timezone.now()
         self.save(update_fields=["status", "data_entrega"])
+
+    @transaction.atomic
+    def registrar_devolucao(self, gestor, condicao, observacoes=""):
+        if self.status != self.Status.EM_ANDAMENTO:
+            raise ValidationError(
+                "Só empréstimos em andamento podem ter a devolução registrada."
+            )
+        devolucao = Devolucao.objects.create(
+            emprestimo=self,
+            condicao=condicao,
+            observacoes=observacoes,
+            recebido_por=gestor,
+        )
+        self.status = self.Status.DEVOLVIDO
+        self.save(update_fields=["status"])
+        if devolucao.precisa_manutencao:
+            motivo = f"Equipamento devolvido: {devolucao.get_condicao_display()}."
+            if observacoes:
+                motivo = f"{motivo} {observacoes}"
+            Manutencao.objects.create(
+                equipamento=self.equipamento,
+                devolucao=devolucao,
+                motivo=motivo,
+                registrado_por=gestor,
+            )
+        return devolucao
 
     def save(self, *args, **kwargs):
         # as regras ficam congeladas no pedido: mudar a categoria não o afeta
@@ -324,3 +358,22 @@ class Manutencao(models.Model):
 
     def __str__(self):
         return f"Manutenção de {self.equipamento}"
+
+    @classmethod
+    @transaction.atomic
+    def abrir(cls, equipamento, motivo, gestor):
+        if cls.objects.filter(equipamento=equipamento, data_fim__isnull=True).exists():
+            raise ValidationError(f"{equipamento} já possui uma manutenção em aberto.")
+        return cls.objects.create(
+            equipamento=equipamento,
+            motivo=motivo,
+            registrado_por=gestor,
+        )
+
+    @transaction.atomic
+    def liberar(self, gestor):
+        if self.data_fim is not None:
+            raise ValidationError("Esta manutenção já foi encerrada.")
+        self.data_fim = timezone.now()
+        self.liberado_por = gestor
+        self.save(update_fields=["data_fim", "liberado_por"])
