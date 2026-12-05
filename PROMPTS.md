@@ -182,6 +182,47 @@ Prompt:
 
 Resultado: aceito com ajustes.
 
+## 2026-12-04 - Murilo - Codex - história 8, gestão de manutenção
+
+Prompt:
+> Antes de começar, atualize o main e crie a branch: git checkout main && git pull && git checkout -b feat/gerenciar-manutencao-equipamento.
+>
+> Implemente a História 8: como gestor do acervo, quero enviar um equipamento para manutenção e liberá-lo quando voltar, para que ninguém pegue um item que não está em condições de uso. Critério da proposta: o histórico do equipamento mostra cada período em que ele ficou em manutenção.
+>
+> Regra no model. Analise o model Manutencao existente e implemente os métodos necessários para gerenciar o ciclo de manutenção:
+> - Registrar o envio de um equipamento para manutenção, criando um novo registro de Manutencao vinculado ao equipamento, com o motivo e o gestor responsável pelo registro.
+> - Liberar um equipamento quando retornar da manutenção, encerrando o registro de manutenção aberto e registrando a data da liberação.
+> - Não permita abrir uma nova manutenção para um equipamento que já possui uma manutenção em aberto. Lance ValidationError com mensagem clara.
+> - Não permita liberar uma manutenção que já esteja encerrada. Lance ValidationError com mensagem clara.
+> - Cada período de manutenção deve gerar um registro próprio. Nunca sobrescreva ou exclua manutenções anteriores.
+> - Considere que uma manutenção pode ser registrada diretamente pelo gestor, sem estar vinculada a uma devolução. Preserve também o funcionamento das manutenções criadas automaticamente pela História 7, quando um equipamento é devolvido danificado ou com defeito. Caso seja necessário ajustar a relação com Devolucao, faça a migração correspondente.
+> - Utilize transaction.atomic() quando houver operações que precisem ser realizadas em conjunto.
+>
+> Disponibilidade. Não permita que equipamentos com manutenção em aberto apareçam em Equipamento.objects.disponiveis(). Analise a implementação atual e preserve o comportamento já existente. Confirme isso com testes, inclusive após a liberação: o equipamento deve voltar a aparecer como disponível, desde que não tenha outro impedimento.
+>
+> Telas e URLs, só para o gestor (use o decorador perfil, como nas outras views):
+> - manutencoes/ (name manutencoes): lista as manutenções, mostrando equipamento, motivo, data de início, data de liberação e situação. As manutenções abertas devem ficar identificadas e ter uma ação para liberar o equipamento.
+> - Disponibilize uma ação para enviar um equipamento para manutenção, com formulário para informar o motivo. Utilize um forms.ModelForm quando adequado, seguindo os padrões do projeto.
+> - Disponibilize uma ação para liberar uma manutenção em aberto. Após a liberação, volte à listagem com mensagem de sucesso, ou apresente uma mensagem clara em caso de erro.
+> - O histórico do equipamento deve mostrar todos os períodos em que ele ficou em manutenção, incluindo as datas de início e término. Aproveite a tela de detalhes do equipamento, caso já exista. Caso não exista, implemente uma forma adequada de consultar esse histórico.
+> - Responda 404 para equipamentos ou manutenções inexistentes.
+> - Acrescente o link "Manutenção" no menu do gestor no base.html.
+>
+> Testes, em arquivos próprios desta história: acervo/tests/unit/test_manutencao.py e acervo/tests/integration/test_manutencao.py.
+> - Unitários: envio de equipamento para manutenção cria um registro aberto; não permite abrir duas manutenções simultâneas para o mesmo equipamento; liberação encerra a manutenção e registra a data; não permite liberar uma manutenção já encerrada; o equipamento some de Equipamento.objects.disponiveis() ao entrar em manutenção e volta a aparecer após a liberação; manutenções anteriores permanecem no histórico; manutenção criada diretamente pelo gestor não exige devolução; manutenção originada de devolução continua funcionando.
+> - Integração: gestor consegue registrar uma manutenção e liberá-la; solicitante e administrador recebem 403 e o banco não muda; formulário inválido não altera o banco; equipamento inexistente responde 404; manutenção inexistente responde 404; anônimo é redirecionado ao login; a listagem mostra manutenções abertas e encerradas; o histórico mostra todos os períodos; tentativa de liberar duas vezes apresenta erro e não cria alterações indevidas.
+> - Cada caminho de erro das views precisa de teste. A cobertura tem que ficar em 100%, então confira com uv run coverage report -m e cubra as linhas que aparecerem em Missing.
+> - Não coloque testes em arquivos de outras histórias.
+>
+> Cuidados que vieram das revisões anteriores:
+> 1. Antes de implementar, analise a estrutura atual do projeto, o AGENTS.md, o README e os documentos da etapa. Siga os padrões existentes e reutilize o que já foi desenvolvido.
+> 2. Uma rota por ação, com nome fixo. Nada de <str:...> decidindo o que a view faz.
+> 3. Siga o texto da proposta ao pé da letra. Se uma regra tiver mais de uma leitura possível, não escolha sozinho: pare e me pergunte. Registre cada decisão em docs/etapa-8-murilo.md, na seção Decisões.
+> 4. Atualize o README: em Situação, a História 8 passa para implementadas; em Telas por perfil, acrescente as telas novas.
+> 5. No PROMPTS.md, acrescente a entrada 2026-12-04 - Murilo - Codex - história 8, gestão de manutenção, com este prompt colado em texto puro. Ela não pode ter sobras de cópia como entidades HTML de espaço, ícones residuais ou marcadores de negrito. Deixe a linha Resultado: para eu preencher. O arquivo termina com uma quebra de linha.
+> 6. Sem travessão nem traço médio em código, textos e documentos (regra do AGENTS.md).
+> 7. No fim, rode uv run ruff format ., depois uv run manage.py test --shuffle e uv run pre-commit run --all-files. Os três precisam passar.
+> 8. Não faça commit.
 ## 2026-12-04 - Murilo - Codex - história 7, registro de devolução
 
 Prompt:
@@ -214,4 +255,26 @@ Prompt:
 > 9. Sem travessão nem traço médio em código, textos e documentos (regra do AGENTS.md).
 > 10. No fim, rode uv run ruff format ., depois uv run manage.py test --shuffle e uv run pre-commit run --all-files. Os três precisam passar. Não faça commit. Me explique o que mudou e que decisões você tomou.
 
-Resultado: aceito como veio.
+Resultado: aceito após ajustes.
+
+## 2026-12-05 - Murilo - Codex - ajustes da revisão do PR 16
+
+Prompt:
+> As duas correções do código estão certas:
+> - O teste do histórico usa `timezone.localtime`, então não falha mais depois das 21h.
+> - `registrar_entrega()` recusa equipamento fora de uso ou em manutenção, com teste do caminho recusado e do aceito depois de `liberar()`, conferindo o banco.
+>
+> Simulei o merge no `main`: 135 testes passam, a cobertura fica em 100% e o ruff não aponta nada.
+>
+> O problema ficou na resolução dos conflitos. O commit `ea57af2` copiou o código do #15 para a branch, em vez de fazer um merge do `main`, e isso quebra dois arquivos quando o PR entra:
+>
+> 1. README: a tabela "Telas por perfil" quebrou. As linhas da história 7 (`/emprestimos-em-andamento/`) e da 8 (`/manutencoes/`) sumiram, e no lugar delas entraram as duas linhas da "Situação" (`- Implementadas: ...`) no meio da tabela. A tabela precisa ter as duas telas.
+> 2. PROMPTS.md: entrada duplicada e entrada faltando. Depois do merge, a entrada "história 7, registro de devolução" aparece duas vezes, uma vinda do `main` e outra copiada na branch. Também falta a entrada "ajustes da revisão do PR 16", com o prompt da correção e a linha "Resultado:".
+>
+> Como corrigir:
+> 1. `git fetch origin && git merge origin/main -m "chore: traz a main para a branch de manutencao"`
+> 2. Arrumar a tabela do README e a "Situação" (1 a 9 implementadas, falta a 10).
+> 3. Deixar uma única entrada da história 7 no `PROMPTS.md` e acrescentar a dos ajustes do PR 16.
+> 4. `uv run manage.py test --shuffle` e `uv run pre-commit run --all-files`, depois commit `docs: corrige readme e prompts apos merge da main` e push.
+
+Resultado: aceito após ajustes.

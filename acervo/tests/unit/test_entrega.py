@@ -4,7 +4,7 @@ from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.utils import timezone
 
-from acervo.models import Categoria, Emprestimo, Equipamento, Usuario
+from acervo.models import Categoria, Emprestimo, Equipamento, Manutencao, Usuario
 
 
 class EntregaTests(TestCase):
@@ -50,6 +50,42 @@ class EntregaTests(TestCase):
         pedido.refresh_from_db()
         self.assertEqual(pedido.status, Emprestimo.Status.APROVADO)
         self.assertIsNone(pedido.data_entrega)
+
+    def test_entrega_recusada_com_equipamento_em_manutencao(self):
+        pedido = self.emprestimo()
+        gestor = Usuario.objects.create_user(username="gestor")
+        Manutencao.abrir(self.camera, "Reparo", gestor)
+
+        with self.assertRaisesMessage(ValidationError, "está em manutenção"):
+            pedido.registrar_entrega()
+
+        pedido.refresh_from_db()
+        self.assertEqual(pedido.status, Emprestimo.Status.APROVADO)
+        self.assertIsNone(pedido.data_entrega)
+
+    def test_entrega_recusada_com_equipamento_fora_de_uso(self):
+        pedido = self.emprestimo()
+        self.camera.fora_de_uso = True
+        self.camera.save(update_fields=["fora_de_uso"])
+
+        with self.assertRaisesMessage(ValidationError, "está fora de uso"):
+            pedido.registrar_entrega()
+
+        pedido.refresh_from_db()
+        self.assertEqual(pedido.status, Emprestimo.Status.APROVADO)
+        self.assertIsNone(pedido.data_entrega)
+
+    def test_entrega_aceita_apos_liberar_manutencao(self):
+        pedido = self.emprestimo()
+        gestor = Usuario.objects.create_user(username="gestor")
+        manutencao = Manutencao.abrir(self.camera, "Reparo", gestor)
+        manutencao.liberar(gestor)
+
+        pedido.registrar_entrega()
+
+        pedido.refresh_from_db()
+        self.assertEqual(pedido.status, Emprestimo.Status.EM_ANDAMENTO)
+        self.assertIsNotNone(pedido.data_entrega)
 
     def test_emprestimos_de_outras_categorias_nao_contam(self):
         outra = Categoria.objects.create(

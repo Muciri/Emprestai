@@ -21,6 +21,7 @@
         {% if user.tipo == user.Tipo.GESTOR %}
           <a href="{% url 'pedidos_pendentes' %}">Pedidos pendentes</a>
           <a href="{% url 'emprestimos_aprovados' %}">Entregas</a>
+          <a href="{% url 'manutencoes' %}">Manutenção</a>
           <a href="{% url 'emprestimos_em_andamento' %}">Devoluções</a>
         {% endif %}
         {% if user.tipo == user.Tipo.ADMINISTRADOR %}

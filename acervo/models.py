@@ -205,6 +205,14 @@ class Emprestimo(models.Model):
             raise ValidationError(
                 "Só empréstimos aprovados podem ter a entrega registrada."
             )
+        if self.equipamento.fora_de_uso:
+            raise ValidationError(
+                f"A entrega foi recusada: {self.equipamento} está fora de uso."
+            )
+        if self.equipamento.manutencoes.filter(data_fim__isnull=True).exists():
+            raise ValidationError(
+                f"A entrega foi recusada: {self.equipamento} está em manutenção."
+            )
         em_posse = (
             Emprestimo.objects.filter(
                 solicitante=self.solicitante,
@@ -311,3 +319,22 @@ class Manutencao(models.Model):
 
     def __str__(self):
         return f"Manutenção de {self.equipamento}"
+
+    @classmethod
+    @transaction.atomic
+    def abrir(cls, equipamento, motivo, gestor):
+        if cls.objects.filter(equipamento=equipamento, data_fim__isnull=True).exists():
+            raise ValidationError(f"{equipamento} já possui uma manutenção em aberto.")
+        return cls.objects.create(
+            equipamento=equipamento,
+            motivo=motivo,
+            registrado_por=gestor,
+        )
+
+    @transaction.atomic
+    def liberar(self, gestor):
+        if self.data_fim is not None:
+            raise ValidationError("Esta manutenção já foi encerrada.")
+        self.data_fim = timezone.now()
+        self.liberado_por = gestor
+        self.save(update_fields=["data_fim", "liberado_por"])
