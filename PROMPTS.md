@@ -200,6 +200,8 @@ Prompt:
 >
 > Registre o prompt no `PROMPTS.md` conforme as instruções do projeto, deixando a linha “Resultado:” para eu preencher. Não faça commit. Ao final, rode os comandos de qualidade e testes definidos no `AGENTS.md` e explique o que foi alterado e os resultados.
 
+Resultado: aceito com ajustes: a revisão pediu volume de dados e o cenário das três recusas, que vieram nos ajustes do PR 18.
+
 ## 2026-12-04 - Murilo - Codex - história 10, relatório de empréstimos
 
 Prompt:
@@ -305,7 +307,7 @@ Prompt:
 > - Se devolucao.precisa_manutencao for verdadeiro (danificado ou com defeito), crie uma Manutencao aberta, ligada ao equipamento e à devolução, com registrado_por=gestor e um motivo com a condição e as observações.
 > - Tudo dentro de transaction.atomic(), para não ficar devolução sem status atualizado.
 > - Não mexa em Equipamento.objects.disponiveis(): ele já esconde equipamento com manutenção aberta. Confirme isso com teste.
-> 
+>
 > Tela e URLs, só para o gestor (use o decorador perfil, como nas outras views):
 > - emprestimos-em-andamento/ (name emprestimos_em_andamento): lista os empréstimos EM_ANDAMENTO com solicitante, equipamento, data da entrega e devolução prevista, com os atrasados destacados pela classe atrasado que já existe no base.html. Cada linha tem o link "Registrar devolução".
 > - emprestimos/<int:pk>/devolver/ (name registrar_devolucao): GET mostra um formulário com condição e observações; POST registra e volta para a lista com mensagem de sucesso, ou mostra o erro. Use um forms.ModelForm de Devolucao com condicao e observacoes. Responda 404 para empréstimo inexistente.
@@ -320,7 +322,7 @@ Prompt:
 > 5. Uma rota por ação, com nome fixo. Nada de <str:...> decidindo o que a view faz.
 > 6. Siga o texto da proposta ao pé da letra. Se uma regra tiver mais de uma leitura possível, não escolha sozinho: pare e me pergunte. Registre cada decisão em docs/etapa-7-murilo.md, na seção "Decisões".
 > 7. Atualize o README: em "Situação", a 7 passa para implementadas; em "Telas por perfil", acrescente a linha da tela nova.
-> 8. No PROMPTS.md, acrescente a entrada da história 7 com o prompt em texto puro, sem resíduos de cópia, e deixe Resultado vazio.
+> 8. No PROMPTS.md, acrescente a entrada ## 2026-12-04 - Murilo - Codex - história 7, registro de devolução, com este prompt colado em texto puro, sem entidades HTML de espaço, ícones residuais ou marcadores de negrito. Deixe a linha "Resultado:" para eu preencher. O arquivo termina com uma quebra de linha.
 > 9. Sem travessão nem traço médio em código, textos e documentos (regra do AGENTS.md).
 > 10. No fim, rode uv run ruff format ., depois uv run manage.py test --shuffle e uv run pre-commit run --all-files. Os três precisam passar. Não faça commit. Me explique o que mudou e que decisões você tomou.
 
@@ -338,7 +340,7 @@ Prompt:
 > O problema ficou na resolução dos conflitos. O commit `ea57af2` copiou o código do #15 para a branch, em vez de fazer um merge do `main`, e isso quebra dois arquivos quando o PR entra:
 >
 > 1. README: a tabela "Telas por perfil" quebrou. As linhas da história 7 (`/emprestimos-em-andamento/`) e da 8 (`/manutencoes/`) sumiram, e no lugar delas entraram as duas linhas da "Situação" (`- Implementadas: ...`) no meio da tabela. A tabela precisa ter as duas telas.
-> 2. PROMPTS.md: entrada duplicada e entrada faltando. Depois do merge, a entrada "história 7, registro de devolução" aparece duas vezes, uma vinda do `main` e outra copiada na branch. Também falta a entrada "ajustes da revisão do PR 16", com o prompt da correção e a linha "Resultado:
+> 2. PROMPTS.md: entrada duplicada e entrada faltando. Depois do merge, a entrada "história 7, registro de devolução" aparece duas vezes, uma vinda do `main` e outra copiada na branch. Também falta a entrada "ajustes da revisão do PR 16", com o prompt da correção e a linha "Resultado:".
 >
 > Como corrigir:
 > 1. `git fetch origin && git merge origin/main -m "chore: traz a main para a branch de manutencao"`
@@ -346,7 +348,7 @@ Prompt:
 > 3. Deixar uma única entrada da história 7 no `PROMPTS.md` e acrescentar a dos ajustes do PR 16.
 > 4. `uv run manage.py test --shuffle` e `uv run pre-commit run --all-files`, depois commit `docs: corrige readme e prompts apos merge da main` e push.
 
-Resultado: aceito após ajustes. a revisão pediu volume de dados e o cenário das três recusas, que vieram nos ajustes do PR 18
+Resultado: aceito após ajustes: corrigida a tabela de telas por perfil, mantida uma única entrada da história 7 no PROMPTS.md e acrescentada esta entrada da revisão.
 
 ## 2026-12-05 - Murilo - Codex - ajustes da revisão do PR 18
 
