@@ -26,6 +26,7 @@
         {% endif %}
         {% if user.tipo == user.Tipo.ADMINISTRADOR %}
           <a href="{% url 'categorias' %}">Categorias</a>
+          <a href="{% url 'relatorio' %}">Relatório</a>
         {% endif %}
       </nav>
       <span>{{ user.get_full_name|default:user.username }} ({{ user.get_tipo_display }})</span>

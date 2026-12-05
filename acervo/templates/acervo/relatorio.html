@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block titulo %}Relatório de empréstimos | Emprestaí{% endblock %}
+
+{% block conteudo %}
+  <h1>Relatório de empréstimos</h1>
+  <form method="get">
+    {{ form.as_p }}
+    <button type="submit">Filtrar</button>
+  </form>
+
+  {% if form.is_valid %}
+    <h2>Empréstimos em atraso</h2>
+    <table>
+      <thead><tr><th>Solicitante</th><th>Equipamento</th><th>Categoria</th><th>Devolução prevista</th><th>Dias de atraso</th></tr></thead>
+      <tbody>
+        {% for emprestimo in atrasados %}
+          <tr>
+            <td>{{ emprestimo.solicitante }}</td>
+            <td>{{ emprestimo.equipamento }}</td>
+            <td>{{ emprestimo.equipamento.categoria }}</td>
+            <td>{{ emprestimo.data_devolucao_prevista|date:"d/m/Y" }}</td>
+            <td>{{ emprestimo.dias_atraso }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5">Nenhum empréstimo em atraso no filtro selecionado.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <h2>Equipamentos mais usados</h2>
+    <table>
+      <thead><tr><th>Equipamento</th><th>Código de patrimônio</th><th>Categoria</th><th>Empréstimos</th></tr></thead>
+      <tbody>
+        {% for equipamento in mais_usados %}
+          <tr>
+            <td>{{ equipamento.nome }}</td>
+            <td>{{ equipamento.codigo_patrimonio }}</td>
+            <td>{{ equipamento.categoria__nome }}</td>
+            <td>{{ equipamento.quantidade_emprestimos }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4">Nenhum equipamento foi emprestado no filtro selecionado.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+{% endblock %}
