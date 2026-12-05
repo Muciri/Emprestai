@@ -2,6 +2,7 @@ from django.contrib.auth.models import AbstractUser
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models, transaction
+from django.db.models import Count, Q
 from django.utils import timezone
 
 
@@ -43,6 +44,30 @@ class EquipamentoQuerySet(models.QuerySet):
             .exclude(pk__in=manutencoes_abertas.values("equipamento"))
         )
 
+    def mais_usados(self, inicio=None, fim=None, categoria=None):
+        emprestimos_entregues = (
+            Emprestimo.Status.EM_ANDAMENTO,
+            Emprestimo.Status.DEVOLVIDO,
+        )
+        filtros = Q(
+            emprestimos__status__in=emprestimos_entregues,
+            emprestimos__data_entrega__isnull=False,
+        )
+        if inicio:
+            filtros &= Q(emprestimos__data_entrega__date__gte=inicio)
+        if fim:
+            filtros &= Q(emprestimos__data_entrega__date__lte=fim)
+        if categoria:
+            queryset = self.filter(categoria=categoria)
+        else:
+            queryset = self
+        return (
+            queryset.values("pk", "nome", "codigo_patrimonio", "categoria__nome")
+            .annotate(quantidade_emprestimos=Count("emprestimos__pk", filter=filtros))
+            .filter(quantidade_emprestimos__gt=0)
+            .order_by("-quantidade_emprestimos", "nome", "codigo_patrimonio")
+        )
+
 
 class Equipamento(models.Model):
     nome = models.CharField(max_length=150)
@@ -64,6 +89,16 @@ class EmprestimoQuerySet(models.QuerySet):
             status=Emprestimo.Status.EM_ANDAMENTO,
             data_devolucao_prevista__lt=timezone.localdate(),
         )
+
+    def atrasados_no_periodo(self, inicio=None, fim=None, categoria=None):
+        queryset = self.atrasados()
+        if inicio:
+            queryset = queryset.filter(data_devolucao_prevista__gte=inicio)
+        if fim:
+            queryset = queryset.filter(data_devolucao_prevista__lte=fim)
+        if categoria:
+            queryset = queryset.filter(equipamento__categoria=categoria)
+        return queryset.select_related("solicitante", "equipamento__categoria")
 
 
 class Emprestimo(models.Model):
@@ -160,6 +195,10 @@ class Emprestimo(models.Model):
         )
 
     @property
+    def dias_atraso(self):
+        return (timezone.localdate() - self.data_devolucao_prevista).days
+
+    @property
     def pode_ser_cancelado(self):
         return self.status in (self.Status.PENDENTE, self.Status.APROVADO)
 
@@ -204,6 +243,14 @@ class Emprestimo(models.Model):
         if self.status != self.Status.APROVADO:
             raise ValidationError(
                 "Só empréstimos aprovados podem ter a entrega registrada."
+            )
+        if self.equipamento.fora_de_uso:
+            raise ValidationError(
+                f"A entrega foi recusada: {self.equipamento} está fora de uso."
+            )
+        if self.equipamento.manutencoes.filter(data_fim__isnull=True).exists():
+            raise ValidationError(
+                f"A entrega foi recusada: {self.equipamento} está em manutenção."
             )
         em_posse = (
             Emprestimo.objects.filter(
@@ -311,3 +358,22 @@ class Manutencao(models.Model):
 
     def __str__(self):
         return f"Manutenção de {self.equipamento}"
+
+    @classmethod
+    @transaction.atomic
+    def abrir(cls, equipamento, motivo, gestor):
+        if cls.objects.filter(equipamento=equipamento, data_fim__isnull=True).exists():
+            raise ValidationError(f"{equipamento} já possui uma manutenção em aberto.")
+        return cls.objects.create(
+            equipamento=equipamento,
+            motivo=motivo,
+            registrado_por=gestor,
+        )
+
+    @transaction.atomic
+    def liberar(self, gestor):
+        if self.data_fim is not None:
+            raise ValidationError("Esta manutenção já foi encerrada.")
+        self.data_fim = timezone.now()
+        self.liberado_por = gestor
+        self.save(update_fields=["data_fim", "liberado_por"])

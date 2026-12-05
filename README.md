@@ -40,8 +40,8 @@ As histórias vêm da [proposta aprovada](https://docs.google.com/document/d/1eQ
 
 ### Situação
 
-- Implementadas: 1, 2, 3, 4, 5, 6, 7 e 9
-- Ainda não implementadas, em desenvolvimento: 8 e 10
+- Implementadas: 1, 2, 3, 4, 5, 6, 7, 8, 9 e 10
+- Ainda não implementadas, em desenvolvimento: nenhuma
 
 ### Demonstração
 
@@ -69,8 +69,17 @@ Estas contas e os dados associados são criados automaticamente para desenvolvim
 | Solicitante | `demo_solicitante` | `Demo-Solicitante-123!` |
 | Gestor do acervo | `demo_gestor` | `Demo-Gestor-123!` |
 | Administrador | `demo_admin` | `Demo-Admin-123!` |
+| Solicitante com atraso | `demo_atrasado` | `Demo-Atrasado-123!` |
 
 O comando `uv run manage.py carregar_dados_iniciais` também pode ser executado manualmente. Ele preserva registros existentes com os mesmos nomes, códigos patrimoniais e usuários.
+
+### Roteiro da demonstração
+
+1. História 2: entre como `demo_solicitante`, abra `/disponiveis/` e tente pedir a câmera CAM-001 entre hoje mais 3 e hoje mais 4 dias. O sistema recusa porque ela já está reservada.
+2. História 5: entre como `demo_gestor`, abra `/pedidos-pendentes/` e tente aprovar o pedido de demo_atrasado. A mensagem informa que o Notebook de campo está pendente de devolução em atraso.
+3. História 6: como gestor, abra `/emprestimos-aprovados/` e tente entregar o notebook aprovado para demo_solicitante. A entrega é recusada porque a conta já atingiu o limite de 1 item da categoria Notebooks.
+4. História 7: como gestor, abra `/emprestimos-em-andamento/` e registre a devolução de um item. O projetor de demonstração está aprovado para concluir uma entrega e devolução sem recusa.
+5. História 10: entre como `demo_admin`, abra `/relatorio/` e consulte os empréstimos atrasados e os equipamentos mais usados, filtrando por categoria e período.
 
 ## Telas por perfil
 
@@ -83,7 +92,9 @@ Cada pessoa entra em `/entrar/` e vê no menu só as telas do seu perfil. Uma te
 | Gestor do acervo | Pedidos pendentes, com ações para aprovar ou negar | `/pedidos-pendentes/` | 5 |
 | Gestor do acervo | Empréstimos aprovados, com registro da entrega | `/emprestimos-aprovados/` | 6 |
 | Gestor do acervo | Empréstimos em andamento, com registro de devolução | `/emprestimos-em-andamento/` | 7 |
+| Gestor do acervo | Manutenções, com registro, liberação e histórico por equipamento | `/manutencoes/` | 8 |
 | Administrador | Categorias, com o prazo máximo e o limite de itens de cada uma | `/categorias/` | 9 |
+| Administrador | Relatório de atrasos e equipamentos mais usados, com filtros por categoria e período | `/relatorio/` | 10 |
 
 ## Recusas
 

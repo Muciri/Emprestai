@@ -180,17 +180,15 @@ Prompt:
 >
 > Siga o AGENTS.md: regra no model, sem travessão nem traço médio. No fim, rode uv run manage.py test --shuffle e uv run pre-commit run --all-files, os dois passando. Não faça commit. Me explique o que mudou.
 
-Resultado: aceito com ajustes.
+Resultado:
 
 ## 2026-12-04 - Murilo - Codex - dados iniciais de demonstração
 
 Prompt:
 > Antes de começar, atualize a branch `main` e crie uma branch para esta tarefa:
-> ```css
 > git checkout main
 > git pull
 > git checkout -b chore/dados-iniciais
-> ```
 >
 > Implemente um comando de gerenciamento Django para carregar dados iniciais do Emprestaí e faça com que ele rode automaticamente no Docker Compose, para que o sistema fique pronto para uso após `docker compose up`.
 >
@@ -200,7 +198,95 @@ Prompt:
 >
 > Escreva testes para o comando, cobrindo a criação dos dados esperados e uma segunda execução sem duplicações ou sobrescrita de dados existentes. Siga os padrões de testes do projeto, com `TestCase` do Django, separando testes unitários e de integração conforme apropriado. Confira também a configuração do Compose e documente no README as contas e credenciais de demonstração, deixando claro que são apenas para desenvolvimento e demonstração.
 >
-> Registre o prompt no `PROMPTS.md` conforme as instruções do projeto, deixando a linha “Resultado:” para eu preencher. Não faça commit. Ao final, rode os comandos de qualidade e testes definidos no `AGENTS.md` e explique o que foi alterado e os resultados.
+> Registre o prompt no `PROMPTS.md` conforme as instruções do projeto, deixando a linha “Resultado:
+## 2026-12-04 - Murilo - Codex - história 10, relatório de empréstimos
+
+Prompt:
+> Antes de começar, atualize o main e crie a branch:
+> git checkout main
+> git pull
+> git checkout -b feat/relatorio-emprestimos
+>
+> Implemente a História 10: como administrador, quero ver um relatório dos empréstimos em atraso e dos equipamentos mais usados, para cobrar devoluções e decidir o que repor. O relatório deve poder ser filtrado por categoria e por período.
+>
+> Siga os padrões existentes no projeto. Coloque regras de consulta e agregação nos models ou em métodos de queryset, e mantenha as views responsáveis por autorização, filtros e apresentação. Restrinja a página ao perfil de administrador, usando o decorador perfil. Crie uma URL com nome fixo e acrescente o link do relatório ao menu do administrador.
+>
+> O relatório deve apresentar:
+> - Empréstimos em atraso, com solicitante, equipamento, categoria, data prevista de devolução e dias de atraso.
+> - Equipamentos mais usados no período, com nome, código de patrimônio, categoria e quantidade de empréstimos.
+> - Filtro por categoria e período, com controles claros na tela e opção para consultar todas as categorias.
+>
+> Defina período de forma consistente com os dados existentes e aplique o mesmo filtro às duas partes do relatório. Não conte pedidos pendentes, negados ou cancelados como uso. Considere apenas empréstimos que chegaram a ser entregues. Se a proposta ou os dados do projeto não definirem claramente como o período deve afetar os empréstimos em atraso, ou como contar e ordenar os equipamentos mais usados, pare e me pergunte antes de escolher uma regra. Registre as decisões em docs/etapa-10.md, na seção Decisões.
+>
+> Escreva testes unitários e de integração próprios desta história:
+> - acervo/tests/unit/test_relatorio.py
+> - acervo/tests/integration/test_relatorio.py
+>
+> Use TestCase do Django, sem pytest e sem testes pulados. Cubra, no mínimo:
+> - Empréstimos atrasados são incluídos quando atendem aos filtros e excluídos quando não estão atrasados.
+> - Filtros por categoria e período funcionam nos empréstimos em atraso.
+> - O relatório calcula os dias de atraso usando a data atual do Django e a data prevista de devolução.
+> - Equipamentos usados são contados corretamente, inclusive quando há mais de um empréstimo do mesmo equipamento.
+> - Pedidos pendentes, negados e cancelados não entram na contagem de uso.
+> - Filtros por categoria e período afetam a contagem de uso.
+> - Equipamentos sem empréstimos no período não aparecem; a ordenação dos mais usados é determinística em caso de empate.
+> - Administrador acessa o relatório e vê os dados e filtros esperados.
+> - Solicitante e gestor recebem 403, e os testes conferem que o banco não foi alterado.
+> - Requisições GET não alteram o banco; categoria ou período inválidos são tratados conforme o padrão dos formulários do projeto.
+> - IDs inexistentes respondem 404 apenas se a nova rota aceitar um identificador; caso contrário, não se aplica.
+> - Pessoa não autenticada segue o padrão de redirecionamento ao login.
+> - Cada caminho de erro das views também tem teste.
+>
+> Use setUpTestData quando os dados puderem ser compartilhados com segurança. Nos testes de autorização, confira tanto a resposta HTTP quanto o estado do banco. Busque cobertura de 100% e confira as linhas pendentes com uv run coverage report -m.
+>
+> Atualize o README: marque a História 10 como implementada em Situação e acrescente a tela do relatório em Telas por perfil. Registre o prompt enviado no PROMPTS.md conforme as instruções do projeto, mantendo Resultado: para eu preencher.
+>
+> Não use travessão nem traço médio em código, textos ou documentos. Ao final, rode uv run ruff format ., depois uv run manage.py test --shuffle e uv run pre-commit run --all-files. Os três comandos precisam passar. Não faça commit
+>
+> Respostas de esclarecimento: 1: devolução prevista. 2: data de entrega.
+
+Resultado:
+\n`r`n`r`n`r`n`r`n## 2026-12-04 - Murilo - Codex - história 8, gestão de manutenção
+
+Prompt:
+> Antes de começar, atualize o main e crie a branch: git checkout main && git pull && git checkout -b feat/gerenciar-manutencao-equipamento.
+>
+> Implemente a História 8: como gestor do acervo, quero enviar um equipamento para manutenção e liberá-lo quando voltar, para que ninguém pegue um item que não está em condições de uso. Critério da proposta: o histórico do equipamento mostra cada período em que ele ficou em manutenção.
+>
+> Regra no model. Analise o model Manutencao existente e implemente os métodos necessários para gerenciar o ciclo de manutenção:
+> - Registrar o envio de um equipamento para manutenção, criando um novo registro de Manutencao vinculado ao equipamento, com o motivo e o gestor responsável pelo registro.
+> - Liberar um equipamento quando retornar da manutenção, encerrando o registro de manutenção aberto e registrando a data da liberação.
+> - Não permita abrir uma nova manutenção para um equipamento que já possui uma manutenção em aberto. Lance ValidationError com mensagem clara.
+> - Não permita liberar uma manutenção que já esteja encerrada. Lance ValidationError com mensagem clara.
+> - Cada período de manutenção deve gerar um registro próprio. Nunca sobrescreva ou exclua manutenções anteriores.
+> - Considere que uma manutenção pode ser registrada diretamente pelo gestor, sem estar vinculada a uma devolução. Preserve também o funcionamento das manutenções criadas automaticamente pela História 7, quando um equipamento é devolvido danificado ou com defeito. Caso seja necessário ajustar a relação com Devolucao, faça a migração correspondente.
+> - Utilize transaction.atomic() quando houver operações que precisem ser realizadas em conjunto.
+>
+> Disponibilidade. Não permita que equipamentos com manutenção em aberto apareçam em Equipamento.objects.disponiveis(). Analise a implementação atual e preserve o comportamento já existente. Confirme isso com testes, inclusive após a liberação: o equipamento deve voltar a aparecer como disponível, desde que não tenha outro impedimento.
+>
+> Telas e URLs, só para o gestor (use o decorador perfil, como nas outras views):
+> - manutencoes/ (name manutencoes): lista as manutenções, mostrando equipamento, motivo, data de início, data de liberação e situação. As manutenções abertas devem ficar identificadas e ter uma ação para liberar o equipamento.
+> - Disponibilize uma ação para enviar um equipamento para manutenção, com formulário para informar o motivo. Utilize um forms.ModelForm quando adequado, seguindo os padrões do projeto.
+> - Disponibilize uma ação para liberar uma manutenção em aberto. Após a liberação, volte à listagem com mensagem de sucesso, ou apresente uma mensagem clara em caso de erro.
+> - O histórico do equipamento deve mostrar todos os períodos em que ele ficou em manutenção, incluindo as datas de início e término. Aproveite a tela de detalhes do equipamento, caso já exista. Caso não exista, implemente uma forma adequada de consultar esse histórico.
+> - Responda 404 para equipamentos ou manutenções inexistentes.
+> - Acrescente o link "Manutenção" no menu do gestor no base.html.
+>
+> Testes, em arquivos próprios desta história: acervo/tests/unit/test_manutencao.py e acervo/tests/integration/test_manutencao.py.
+> - Unitários: envio de equipamento para manutenção cria um registro aberto; não permite abrir duas manutenções simultâneas para o mesmo equipamento; liberação encerra a manutenção e registra a data; não permite liberar uma manutenção já encerrada; o equipamento some de Equipamento.objects.disponiveis() ao entrar em manutenção e volta a aparecer após a liberação; manutenções anteriores permanecem no histórico; manutenção criada diretamente pelo gestor não exige devolução; manutenção originada de devolução continua funcionando.
+> - Integração: gestor consegue registrar uma manutenção e liberá-la; solicitante e administrador recebem 403 e o banco não muda; formulário inválido não altera o banco; equipamento inexistente responde 404; manutenção inexistente responde 404; anônimo é redirecionado ao login; a listagem mostra manutenções abertas e encerradas; o histórico mostra todos os períodos; tentativa de liberar duas vezes apresenta erro e não cria alterações indevidas.
+> - Cada caminho de erro das views precisa de teste. A cobertura tem que ficar em 100%, então confira com uv run coverage report -m e cubra as linhas que aparecerem em Missing.
+> - Não coloque testes em arquivos de outras histórias.
+>
+> Cuidados que vieram das revisões anteriores:
+> 1. Antes de implementar, analise a estrutura atual do projeto, o AGENTS.md, o README e os documentos da etapa. Siga os padrões existentes e reutilize o que já foi desenvolvido.
+> 2. Uma rota por ação, com nome fixo. Nada de <str:...> decidindo o que a view faz.
+> 3. Siga o texto da proposta ao pé da letra. Se uma regra tiver mais de uma leitura possível, não escolha sozinho: pare e me pergunte. Registre cada decisão em docs/etapa-8-murilo.md, na seção Decisões.
+> 4. Atualize o README: em Situação, a História 8 passa para implementadas; em Telas por perfil, acrescente as telas novas.
+> 5. No PROMPTS.md, acrescente a entrada 2026-12-04 - Murilo - Codex - história 8, gestão de manutenção, com este prompt colado em texto puro. Ela não pode ter sobras de cópia como entidades HTML de espaço, ícones residuais ou marcadores de negrito. Deixe a linha Resultado: para eu preencher. O arquivo termina com uma quebra de linha.
+> 6. Sem travessão nem traço médio em código, textos e documentos (regra do AGENTS.md).
+> 7. No fim, rode uv run ruff format ., depois uv run manage.py test --shuffle e uv run pre-commit run --all-files. Os três precisam passar.
+> 8. Não faça commit.
 ## 2026-12-04 - Murilo - Codex - história 7, registro de devolução
 
 Prompt:
@@ -229,8 +315,37 @@ Prompt:
 > 5. Uma rota por ação, com nome fixo. Nada de <str:...> decidindo o que a view faz.
 > 6. Siga o texto da proposta ao pé da letra. Se uma regra tiver mais de uma leitura possível, não escolha sozinho: pare e me pergunte. Registre cada decisão em docs/etapa-7-murilo.md, na seção "Decisões".
 > 7. Atualize o README: em "Situação", a 7 passa para implementadas; em "Telas por perfil", acrescente a linha da tela nova.
-> 8. No PROMPTS.md, acrescente a entrada ## 2026-12-04 - Murilo - Codex - história 7, registro de devolução, com este prompt colado em texto puro, sem entidades HTML de espaço, ícones residuais ou marcadores de negrito. Deixe a linha "Resultado:" para eu preencher. O arquivo termina com uma quebra de linha.
+> 8. No PROMPTS.md, acrescente a entrada da história 7 com o prompt em texto puro, sem resíduos de cópia, e deixe Resultado vazio.
 > 9. Sem travessão nem traço médio em código, textos e documentos (regra do AGENTS.md).
 > 10. No fim, rode uv run ruff format ., depois uv run manage.py test --shuffle e uv run pre-commit run --all-files. Os três precisam passar. Não faça commit. Me explique o que mudou e que decisões você tomou.
 
-Resultado: aceito como veio.
+Resultado:
+
+## 2026-12-05 - Murilo - Codex - ajustes da revisão do PR 16
+
+Prompt:
+> As duas correções do código estão certas:
+> - O teste do histórico usa `timezone.localtime`, então não falha mais depois das 21h.
+> - `registrar_entrega()` recusa equipamento fora de uso ou em manutenção, com teste do caminho recusado e do aceito depois de `liberar()`, conferindo o banco.
+>
+> Simulei o merge no `main`: 135 testes passam, a cobertura fica em 100% e o ruff não aponta nada.
+>
+> O problema ficou na resolução dos conflitos. O commit `ea57af2` copiou o código do #15 para a branch, em vez de fazer um merge do `main`, e isso quebra dois arquivos quando o PR entra:
+>
+> 1. README: a tabela "Telas por perfil" quebrou. As linhas da história 7 (`/emprestimos-em-andamento/`) e da 8 (`/manutencoes/`) sumiram, e no lugar delas entraram as duas linhas da "Situação" (`- Implementadas: ...`) no meio da tabela. A tabela precisa ter as duas telas.
+> 2. PROMPTS.md: entrada duplicada e entrada faltando. Depois do merge, a entrada "história 7, registro de devolução" aparece duas vezes, uma vinda do `main` e outra copiada na branch. Também falta a entrada "ajustes da revisão do PR 16", com o prompt da correção e a linha "Resultado:
+>
+> Como corrigir:
+> 1. `git fetch origin && git merge origin/main -m "chore: traz a main para a branch de manutencao"`
+> 2. Arrumar a tabela do README e a "Situação" (1 a 9 implementadas, falta a 10).
+> 3. Deixar uma única entrada da história 7 no `PROMPTS.md` e acrescentar a dos ajustes do PR 16.
+> 4. `uv run manage.py test --shuffle` e `uv run pre-commit run --all-files`, depois commit `docs: corrige readme e prompts apos merge da main` e push.
+
+Resultado:
+
+## 2026-12-05 - Murilo - Codex - ajustes da revisão do PR 18
+
+Prompt:
+> Na branch chore/dados-iniciais (PR #18), integre origin/main preservando as histórias 7, 8 e 10, as linhas do README e as entradas do PROMPTS.md. Amplie carregar_dados_iniciais com quatro categorias, cerca de dez equipamentos e contas de demonstração, incluindo demo_atrasado. Crie com get_or_create, usando datas relativas a timezone.localdate(), sem duplicar registros nem sobrescrever alterações. Prepare cenários das recusas das histórias 2, 5 e 6, um fluxo de empréstimo sem recusa, seis empréstimos devolvidos para o relatório e equipamentos em estados de manutenção variados. Teste as recusas e o fluxo pelos models, idempotência e consultas atrasados_no_periodo() e mais_usados(). Atualize o README com as credenciais e um roteiro das histórias 2, 5, 6, 7 e 10. Ajuste os resultados indicados no PROMPTS.md, remova o bloco css do prompt dos dados iniciais, acrescente esta entrada em texto puro com Resultado vazio e finalize com quebra de linha. Siga AGENTS.md, execute uv run ruff format ., uv run manage.py test --shuffle e uv run pre-commit run --all-files. Não faça commit.
+
+Resultado:
