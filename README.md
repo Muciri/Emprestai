@@ -58,7 +58,19 @@ docker compose up
 | web (Django) | 8000 | http://localhost:8000/ |
 | db (PostgreSQL) | 5432 | só entre os contêineres |
 
-As migrações rodam sozinhas ao subir. O `.env` é opcional: para trocar usuário ou senha do banco, copie o `.env.example` para `.env`.
+As migrações e a carga de dados iniciais rodam sozinhas ao subir. O `.env` é opcional: para trocar usuário ou senha do banco, copie o `.env.example` para `.env`.
+
+### Contas de demonstração
+
+Estas contas e os dados associados são criados automaticamente para desenvolvimento e demonstração. Não use estas credenciais em produção.
+
+| Perfil | Usuário | Senha |
+|---|---|---|
+| Solicitante | `demo_solicitante` | `Demo-Solicitante-123!` |
+| Gestor do acervo | `demo_gestor` | `Demo-Gestor-123!` |
+| Administrador | `demo_admin` | `Demo-Admin-123!` |
+
+O comando `uv run manage.py carregar_dados_iniciais` também pode ser executado manualmente. Ele preserva registros existentes com os mesmos nomes, códigos patrimoniais e usuários.
 
 ## Telas por perfil
 

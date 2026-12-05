@@ -181,3 +181,25 @@ Prompt:
 > Siga o AGENTS.md: regra no model, sem travessão nem traço médio. No fim, rode uv run manage.py test --shuffle e uv run pre-commit run --all-files, os dois passando. Não faça commit. Me explique o que mudou.
 
 Resultado: aceito com ajustes.
+
+## 2026-12-04 - Murilo - Codex - dados iniciais de demonstração
+
+Prompt:
+> Antes de começar, atualize a branch `main` e crie uma branch para esta tarefa:
+> ```css
+> git checkout main
+> git pull
+> git checkout -b chore/dados-iniciais
+> ```
+>
+> Implemente um comando de gerenciamento Django para carregar dados iniciais do Emprestaí e faça com que ele rode automaticamente no Docker Compose, para que o sistema fique pronto para uso após `docker compose up`.
+>
+> Primeiro, confira os models, as telas e as convenções existentes no projeto. Crie dados úteis para demonstração, como categorias, equipamentos e contas dos três perfis. Use nomes, senhas e exemplos claramente identificados como demonstração, sem incluir dados pessoais reais. O comando deve poder ser executado mais de uma vez sem duplicar registros nem sobrescrever alterações feitas nos dados existentes.
+>
+> Configure o Compose para executar o comando após as migrações e antes de iniciar o servidor web. Preserve a inicialização correta do banco e aguarde sua disponibilidade conforme o padrão já usado no projeto. `docker compose up` deve continuar sendo o único comando necessário para iniciar o sistema.
+>
+> Escreva testes para o comando, cobrindo a criação dos dados esperados e uma segunda execução sem duplicações ou sobrescrita de dados existentes. Siga os padrões de testes do projeto, com `TestCase` do Django, separando testes unitários e de integração conforme apropriado. Confira também a configuração do Compose e documente no README as contas e credenciais de demonstração, deixando claro que são apenas para desenvolvimento e demonstração.
+>
+> Registre o prompt no `PROMPTS.md` conforme as instruções do projeto, deixando a linha “Resultado:” para eu preencher. Não faça commit. Ao final, rode os comandos de qualidade e testes definidos no `AGENTS.md` e explique o que foi alterado e os resultados.
+
+Resultado: aceito como veio.
