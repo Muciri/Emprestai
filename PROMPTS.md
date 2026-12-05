@@ -10,7 +10,7 @@ Prompt:
 > mínima de 95%. Use o uv, numa branch nova, sem commitar. Depois me explique o
 > que cada hook faz.
 
-Resultado:
+Resultado: aceito como veio.
 
 ## 2026-12-03 - Francisco - Claude Code - pipeline
 
@@ -180,7 +180,7 @@ Prompt:
 >
 > Siga o AGENTS.md: regra no model, sem travessão nem traço médio. No fim, rode uv run manage.py test --shuffle e uv run pre-commit run --all-files, os dois passando. Não faça commit. Me explique o que mudou.
 
-Resultado:
+Resultado: aceito com ajustes.
 
 ## 2026-12-04 - Murilo - Codex - dados iniciais de demonstração
 
@@ -346,7 +346,7 @@ Prompt:
 > 3. Deixar uma única entrada da história 7 no `PROMPTS.md` e acrescentar a dos ajustes do PR 16.
 > 4. `uv run manage.py test --shuffle` e `uv run pre-commit run --all-files`, depois commit `docs: corrige readme e prompts apos merge da main` e push.
 
-Resultado: aceito após ajustes: corrigida a tabela de telas por perfil, mantida uma única entrada da história 7 no PROMPTS.md e acrescentada esta entrada da revisão.
+Resultado: aceito após ajustes. a revisão pediu volume de dados e o cenário das três recusas, que vieram nos ajustes do PR 18
 
 ## 2026-12-05 - Murilo - Codex - ajustes da revisão do PR 18
 
