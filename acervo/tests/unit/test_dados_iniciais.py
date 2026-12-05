@@ -1,4 +1,5 @@
 from datetime import timedelta
+from unittest.mock import patch
 
 from django.core.exceptions import ValidationError
 from django.core.management import call_command
@@ -22,7 +23,7 @@ class DadosIniciaisTests(TestCase):
 
     def test_cria_volume_de_categorias_e_equipamentos(self):
         self.assertEqual(Categoria.objects.count(), 4)
-        self.assertEqual(Equipamento.objects.count(), 10)
+        self.assertEqual(Equipamento.objects.count(), 11)
         self.assertEqual(
             set(Categoria.objects.values_list("nome", flat=True)),
             {"Câmeras", "Notebooks", "Projetores", "Drones"},
@@ -38,7 +39,14 @@ class DadosIniciaisTests(TestCase):
         )
         encerrada = Manutencao.objects.get(equipamento__codigo_patrimonio="CAM-003")
         self.assertIsNotNone(encerrada.data_fim)
+        self.assertLess(encerrada.data_inicio, encerrada.data_fim)
         self.assertEqual(encerrada.liberado_por.username, "demo_gestor")
+        historicos = Emprestimo.objects.filter(status=Emprestimo.Status.DEVOLVIDO)
+        for emprestimo in historicos:
+            self.assertEqual(
+                emprestimo.devolucao.data_devolucao.date(),
+                emprestimo.data_devolucao_prevista,
+            )
 
     def test_cenario_reproduz_recusas_das_historias_2_5_e_6(self):
         solicitante = Usuario.objects.get(username="demo_solicitante")
@@ -67,7 +75,7 @@ class DadosIniciaisTests(TestCase):
 
         notebook_aprovado = Emprestimo.objects.get(
             solicitante=solicitante,
-            equipamento__codigo_patrimonio="NB-001",
+            equipamento__codigo_patrimonio="NB-003",
             status=Emprestimo.Status.APROVADO,
         )
         with self.assertRaisesMessage(ValidationError, "limite de 1 itens"):
@@ -142,3 +150,26 @@ class DadosIniciaisTests(TestCase):
         camera.refresh_from_db()
         self.assertEqual(categoria.limite_itens, 7)
         self.assertEqual(camera.nome, "Nome editado")
+
+    def test_segunda_execucao_no_dia_seguinte_nao_duplica_cenario(self):
+        call_command("carregar_dados_iniciais")
+        contagens = (
+            Emprestimo.objects.count(),
+            Devolucao.objects.count(),
+            Manutencao.objects.count(),
+        )
+
+        with patch(
+            "django.utils.timezone.localdate",
+            return_value=timezone.localdate() + timedelta(days=1),
+        ):
+            call_command("carregar_dados_iniciais")
+
+        self.assertEqual(
+            contagens,
+            (
+                Emprestimo.objects.count(),
+                Devolucao.objects.count(),
+                Manutencao.objects.count(),
+            ),
+        )

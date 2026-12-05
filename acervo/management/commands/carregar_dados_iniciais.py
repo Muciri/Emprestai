@@ -63,6 +63,7 @@ class Command(BaseCommand):
             ("CAM-003", "Câmera reserva", "Câmeras", False),
             ("NB-001", "Notebook de edição", "Notebooks", False),
             ("NB-002", "Notebook de campo", "Notebooks", False),
+            ("NB-003", "Notebook reserva", "Notebooks", False),
             ("PROJ-001", "Projetor principal", "Projetores", False),
             ("PROJ-002", "Projetor portátil", "Projetores", False),
             ("DRO-001", "Drone de inspeção", "Drones", False),
@@ -81,6 +82,12 @@ class Command(BaseCommand):
             )
 
         hoje = timezone.localdate()
+        if Emprestimo.objects.filter(
+            solicitante__username__startswith="demo_"
+        ).exists():
+            self.stdout.write(self.style.SUCCESS("Dados de demonstração prontos."))
+            return
+
         Manutencao.objects.get_or_create(
             equipamento=equipamentos["DRO-002"],
             motivo="Manutenção preventiva de demonstração",
@@ -94,6 +101,13 @@ class Command(BaseCommand):
                 "liberado_por": gestor,
                 "data_fim": timezone.now() - timedelta(days=2),
             },
+        )
+        manutencao_encerrada = Manutencao.objects.get(
+            equipamento=equipamentos["CAM-003"],
+            motivo="Troca de obturador de demonstração",
+        )
+        Manutencao.objects.filter(pk=manutencao_encerrada.pk).update(
+            data_inicio=timezone.now() - timedelta(days=5)
         )
 
         def pedido(codigo, pessoa, retirada, devolucao, status, entrega=None):
@@ -139,7 +153,7 @@ class Command(BaseCommand):
             timezone.now() - timedelta(days=1),
         )
         pedido(
-            "NB-001",
+            "NB-003",
             solicitante,
             hoje,
             hoje + timedelta(days=6),
@@ -188,6 +202,11 @@ class Command(BaseCommand):
                     "observacoes": f"Demonstração de uso {indice + 1}",
                     "recebido_por": gestor,
                 },
+            )
+            Devolucao.objects.filter(emprestimo=emprestimo).update(
+                data_devolucao=timezone.make_aware(
+                    datetime.combine(emprestimo.data_devolucao_prevista, time.min)
+                )
             )
         self.stdout.write(self.style.SUCCESS("Dados de demonstração prontos."))
 

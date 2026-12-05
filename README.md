@@ -75,9 +75,11 @@ O comando `uv run manage.py carregar_dados_iniciais` também pode ser executado 
 
 ### Roteiro da demonstração
 
-1. História 2: entre como `demo_solicitante`, abra `/disponiveis/` e tente pedir a câmera CAM-001 entre hoje mais 3 e hoje mais 4 dias. O sistema recusa porque ela já está reservada.
+Para voltar os dados ao estado inicial: `docker compose down -v` e `docker compose up`.
+
+1. História 2: entre como `demo_solicitante`. Em `/disponiveis/`, filtre de hoje até amanhã, clique em "Pedir" na CAM-001 e, na tela do pedido, troque as datas para daqui a 3 e 4 dias. O pedido é recusado com a mensagem de que a câmera já está reservada.
 2. História 5: entre como `demo_gestor`, abra `/pedidos-pendentes/` e tente aprovar o pedido de demo_atrasado. A mensagem informa que o Notebook de campo está pendente de devolução em atraso.
-3. História 6: como gestor, abra `/emprestimos-aprovados/` e tente entregar o notebook aprovado para demo_solicitante. A entrega é recusada porque a conta já atingiu o limite de 1 item da categoria Notebooks.
+3. História 6: como gestor, abra `/emprestimos-aprovados/` e tente entregar o notebook NB-003 aprovado para demo_solicitante. A entrega é recusada porque a conta já atingiu o limite de 1 item da categoria Notebooks.
 4. História 7: como gestor, abra `/emprestimos-em-andamento/` e registre a devolução de um item. O projetor de demonstração está aprovado para concluir uma entrega e devolução sem recusa.
 5. História 10: entre como `demo_admin`, abra `/relatorio/` e consulte os empréstimos atrasados e os equipamentos mais usados, filtrando por categoria e período.
 
