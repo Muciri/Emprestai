@@ -40,8 +40,8 @@ As histórias vêm da [proposta aprovada](https://docs.google.com/document/d/1eQ
 
 ### Situação
 
-- Implementadas: 1, 2, 3, 4, 5, 6 e 9
-- Ainda não implementadas, em desenvolvimento: 7, 8 e 10
+- Implementadas: 1, 2, 3, 4, 5, 6, 9 e 10
+- Ainda não implementadas, em desenvolvimento: 7 e 8
 
 ### Demonstração
 
@@ -71,6 +71,7 @@ Cada pessoa entra em `/entrar/` e vê no menu só as telas do seu perfil. Uma te
 | Gestor do acervo | Pedidos pendentes, com ações para aprovar ou negar | `/pedidos-pendentes/` | 5 |
 | Gestor do acervo | Empréstimos aprovados, com registro da entrega | `/emprestimos-aprovados/` | 6 |
 | Administrador | Categorias, com o prazo máximo e o limite de itens de cada uma | `/categorias/` | 9 |
+| Administrador | Relatório de atrasos e equipamentos mais usados, com filtros por categoria e período | `/relatorio/` | 10 |
 
 ## Recusas
 

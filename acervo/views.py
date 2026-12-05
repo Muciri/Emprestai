@@ -6,7 +6,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from acervo.forms import CategoriaForm, DisponiveisForm, PedidoForm
+from acervo.forms import CategoriaForm, DisponiveisForm, PedidoForm, RelatorioForm
 from acervo.models import Categoria, Emprestimo, Equipamento, Usuario
 
 
@@ -35,6 +35,26 @@ def categorias(request):
         request,
         "acervo/categorias.html",
         {"categorias": Categoria.objects.order_by("nome")},
+    )
+
+
+@perfil(Usuario.Tipo.ADMINISTRADOR)
+def relatorio(request):
+    form = RelatorioForm(request.GET)
+    atrasados = Emprestimo.objects.none()
+    mais_usados = Equipamento.objects.none()
+    if form.is_valid():
+        filtros = form.cleaned_data
+        atrasados = Emprestimo.objects.atrasados_no_periodo(
+            filtros["inicio"], filtros["fim"], filtros["categoria"]
+        )
+        mais_usados = Equipamento.objects.mais_usados(
+            filtros["inicio"], filtros["fim"], filtros["categoria"]
+        )
+    return render(
+        request,
+        "acervo/relatorio.html",
+        {"form": form, "atrasados": atrasados, "mais_usados": mais_usados},
     )
 
 

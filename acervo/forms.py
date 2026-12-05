@@ -50,3 +50,21 @@ class PedidoForm(forms.ModelForm):
             "data_retirada_prevista": DataInput(),
             "data_devolucao_prevista": DataInput(),
         }
+
+
+class RelatorioForm(forms.Form):
+    categoria = forms.ModelChoiceField(
+        Categoria.objects.order_by("nome"), required=False, empty_label="Todas"
+    )
+    inicio = forms.DateField(label="De", required=False, widget=DataInput())
+    fim = forms.DateField(label="Até", required=False, widget=DataInput())
+
+    def clean(self):
+        dados = super().clean()
+        inicio = dados.get("inicio")
+        fim = dados.get("fim")
+        if inicio and fim and fim < inicio:
+            raise forms.ValidationError(
+                "A data final não pode ser antes da data inicial."
+            )
+        return dados

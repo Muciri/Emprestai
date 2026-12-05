@@ -181,3 +181,51 @@ Prompt:
 > Siga o AGENTS.md: regra no model, sem travessão nem traço médio. No fim, rode uv run manage.py test --shuffle e uv run pre-commit run --all-files, os dois passando. Não faça commit. Me explique o que mudou.
 
 Resultado: aceito com ajustes.
+
+## 2026-12-04 - Murilo - Codex - história 10, relatório de empréstimos
+
+Prompt:
+> Antes de começar, atualize o main e crie a branch:
+> git checkout main
+> git pull
+> git checkout -b feat/relatorio-emprestimos
+>
+> Implemente a História 10: como administrador, quero ver um relatório dos empréstimos em atraso e dos equipamentos mais usados, para cobrar devoluções e decidir o que repor. O relatório deve poder ser filtrado por categoria e por período.
+>
+> Siga os padrões existentes no projeto. Coloque regras de consulta e agregação nos models ou em métodos de queryset, e mantenha as views responsáveis por autorização, filtros e apresentação. Restrinja a página ao perfil de administrador, usando o decorador perfil. Crie uma URL com nome fixo e acrescente o link do relatório ao menu do administrador.
+>
+> O relatório deve apresentar:
+> - Empréstimos em atraso, com solicitante, equipamento, categoria, data prevista de devolução e dias de atraso.
+> - Equipamentos mais usados no período, com nome, código de patrimônio, categoria e quantidade de empréstimos.
+> - Filtro por categoria e período, com controles claros na tela e opção para consultar todas as categorias.
+>
+> Defina período de forma consistente com os dados existentes e aplique o mesmo filtro às duas partes do relatório. Não conte pedidos pendentes, negados ou cancelados como uso. Considere apenas empréstimos que chegaram a ser entregues. Se a proposta ou os dados do projeto não definirem claramente como o período deve afetar os empréstimos em atraso, ou como contar e ordenar os equipamentos mais usados, pare e me pergunte antes de escolher uma regra. Registre as decisões em docs/etapa-10.md, na seção Decisões.
+>
+> Escreva testes unitários e de integração próprios desta história:
+> - acervo/tests/unit/test_relatorio.py
+> - acervo/tests/integration/test_relatorio.py
+>
+> Use TestCase do Django, sem pytest e sem testes pulados. Cubra, no mínimo:
+> - Empréstimos atrasados são incluídos quando atendem aos filtros e excluídos quando não estão atrasados.
+> - Filtros por categoria e período funcionam nos empréstimos em atraso.
+> - O relatório calcula os dias de atraso usando a data atual do Django e a data prevista de devolução.
+> - Equipamentos usados são contados corretamente, inclusive quando há mais de um empréstimo do mesmo equipamento.
+> - Pedidos pendentes, negados e cancelados não entram na contagem de uso.
+> - Filtros por categoria e período afetam a contagem de uso.
+> - Equipamentos sem empréstimos no período não aparecem; a ordenação dos mais usados é determinística em caso de empate.
+> - Administrador acessa o relatório e vê os dados e filtros esperados.
+> - Solicitante e gestor recebem 403, e os testes conferem que o banco não foi alterado.
+> - Requisições GET não alteram o banco; categoria ou período inválidos são tratados conforme o padrão dos formulários do projeto.
+> - IDs inexistentes respondem 404 apenas se a nova rota aceitar um identificador; caso contrário, não se aplica.
+> - Pessoa não autenticada segue o padrão de redirecionamento ao login.
+> - Cada caminho de erro das views também tem teste.
+>
+> Use setUpTestData quando os dados puderem ser compartilhados com segurança. Nos testes de autorização, confira tanto a resposta HTTP quanto o estado do banco. Busque cobertura de 100% e confira as linhas pendentes com uv run coverage report -m.
+>
+> Atualize o README: marque a História 10 como implementada em Situação e acrescente a tela do relatório em Telas por perfil. Registre o prompt enviado no PROMPTS.md conforme as instruções do projeto, mantendo Resultado: para eu preencher.
+>
+> Não use travessão nem traço médio em código, textos ou documentos. Ao final, rode uv run ruff format ., depois uv run manage.py test --shuffle e uv run pre-commit run --all-files. Os três comandos precisam passar. Não faça commit
+>
+> Respostas de esclarecimento: 1: devolução prevista. 2: data de entrega.
+
+Resultado: aceito como veio.
