@@ -181,3 +181,37 @@ Prompt:
 > Siga o AGENTS.md: regra no model, sem travessão nem traço médio. No fim, rode uv run manage.py test --shuffle e uv run pre-commit run --all-files, os dois passando. Não faça commit. Me explique o que mudou.
 
 Resultado: aceito com ajustes.
+
+## 2026-12-04 - Murilo - Codex - história 7, registro de devolução
+
+Prompt:
+> Antes de começar, atualize o main e crie a branch: git checkout main && git pull && git checkout -b feat/registrar-devolucao.
+>
+> Implemente a História 7: como gestor do acervo, quero registrar a devolução informando a condição do equipamento, para que o item volte ao acervo ou siga para manutenção se estiver danificado. Critério da proposta: um equipamento devolvido com defeito fica indisponível para novos pedidos até ser liberado.
+>
+> Regra no model. Crie Emprestimo.registrar_devolucao(gestor, condicao, observacoes=""):
+> - Só aceita empréstimo EM_ANDAMENTO. Nos outros status, lance ValidationError com mensagem clara.
+> - Cria a Devolucao com condicao, observacoes e recebido_por=gestor, e muda o status do empréstimo para DEVOLVIDO.
+> - Se devolucao.precisa_manutencao for verdadeiro (danificado ou com defeito), crie uma Manutencao aberta, ligada ao equipamento e à devolução, com registrado_por=gestor e um motivo com a condição e as observações.
+> - Tudo dentro de transaction.atomic(), para não ficar devolução sem status atualizado.
+> - Não mexa em Equipamento.objects.disponiveis(): ele já esconde equipamento com manutenção aberta. Confirme isso com teste.
+>
+> Tela e URLs, só para o gestor (use o decorador perfil, como nas outras views):
+> - emprestimos-em-andamento/ (name emprestimos_em_andamento): lista os empréstimos EM_ANDAMENTO com solicitante, equipamento, data da entrega e devolução prevista, com os atrasados destacados pela classe atrasado que já existe no base.html. Cada linha tem o link "Registrar devolução".
+> - emprestimos/<int:pk>/devolver/ (name registrar_devolucao): GET mostra um formulário com condição e observações; POST registra e volta para a lista com mensagem de sucesso, ou mostra o erro. Use um forms.ModelForm de Devolucao com condicao e observacoes. Responda 404 para empréstimo inexistente.
+> - Acrescente o link "Devoluções" no menu do gestor no base.html.
+>
+> Testes, em arquivos próprios desta história: acervo/tests/unit/test_devolucao.py e acervo/tests/integration/test_devolucao.py. Não coloque testes em arquivos de outras histórias.
+> - Unitários: devolução em bom estado não abre manutenção e o equipamento volta a aparecer em Equipamento.objects.disponiveis(); devolução danificada e com defeito abre manutenção e o equipamento some de disponiveis(); devolução de empréstimo que não está EM_ANDAMENTO (aprovado, já devolvido) é recusada sem criar Devolucao nem Manutencao; devolução de empréstimo atrasado é aceita.
+> - Integração: gestor registra devolução e o banco fica com status DEVOLVIDO, a Devolucao com recebido_por e, se danificado, a Manutencao aberta; solicitante e administrador recebem 403 e o banco não muda; formulário inválido (sem condição) não altera o banco; id inexistente responde 404; anônimo é redirecionado ao login; a lista mostra o atrasado destacado; o erro de devolver duas vezes aparece na tela e não cria registro a mais.
+> - Cada caminho de erro das views precisa de teste. A cobertura tem que ficar em 100%, então confira com uv run coverage report -m e cubra as linhas que aparecerem em "Missing".
+>
+> Cuidados que vieram das revisões anteriores:
+> 5. Uma rota por ação, com nome fixo. Nada de <str:...> decidindo o que a view faz.
+> 6. Siga o texto da proposta ao pé da letra. Se uma regra tiver mais de uma leitura possível, não escolha sozinho: pare e me pergunte. Registre cada decisão em docs/etapa-7-murilo.md, na seção "Decisões".
+> 7. Atualize o README: em "Situação", a 7 passa para implementadas; em "Telas por perfil", acrescente a linha da tela nova.
+> 8. No PROMPTS.md, acrescente a entrada ## 2026-12-04 - Murilo - Codex - história 7, registro de devolução, com este prompt colado em texto puro, sem entidades HTML de espaço, ícones residuais ou marcadores de negrito. Deixe a linha "Resultado:" para eu preencher. O arquivo termina com uma quebra de linha.
+> 9. Sem travessão nem traço médio em código, textos e documentos (regra do AGENTS.md).
+> 10. No fim, rode uv run ruff format ., depois uv run manage.py test --shuffle e uv run pre-commit run --all-files. Os três precisam passar. Não faça commit. Me explique o que mudou e que decisões você tomou.
+
+Resultado: aceito como veio.

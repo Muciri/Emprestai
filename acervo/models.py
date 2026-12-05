@@ -1,7 +1,7 @@
 from django.contrib.auth.models import AbstractUser
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
-from django.db import models
+from django.db import models, transaction
 from django.utils import timezone
 
 
@@ -222,6 +222,32 @@ class Emprestimo(models.Model):
         self.status = self.Status.EM_ANDAMENTO
         self.data_entrega = timezone.now()
         self.save(update_fields=["status", "data_entrega"])
+
+    @transaction.atomic
+    def registrar_devolucao(self, gestor, condicao, observacoes=""):
+        if self.status != self.Status.EM_ANDAMENTO:
+            raise ValidationError(
+                "Só empréstimos em andamento podem ter a devolução registrada."
+            )
+        devolucao = Devolucao.objects.create(
+            emprestimo=self,
+            condicao=condicao,
+            observacoes=observacoes,
+            recebido_por=gestor,
+        )
+        self.status = self.Status.DEVOLVIDO
+        self.save(update_fields=["status"])
+        if devolucao.precisa_manutencao:
+            motivo = f"Equipamento devolvido: {devolucao.get_condicao_display()}."
+            if observacoes:
+                motivo = f"{motivo} {observacoes}"
+            Manutencao.objects.create(
+                equipamento=self.equipamento,
+                devolucao=devolucao,
+                motivo=motivo,
+                registrado_por=gestor,
+            )
+        return devolucao
 
     def save(self, *args, **kwargs):
         # as regras ficam congeladas no pedido: mudar a categoria não o afeta

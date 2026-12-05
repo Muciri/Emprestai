@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block titulo %}Registrar devolução | Emprestaí{% endblock %}
+
+{% block conteudo %}
+  <h1>Registrar devolução</h1>
+  <p>{{ emprestimo.equipamento }} devolvido por {{ emprestimo.solicitante }}.</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Confirmar devolução</button>
+    <a href="{% url 'emprestimos_em_andamento' %}">Voltar</a>
+  </form>
+{% endblock %}
