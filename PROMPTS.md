@@ -419,3 +419,20 @@ Prompt:
 > 6. Não use travessão nem traço médio. Não faça commit nem push. No fim, explique o que mudou em cada arquivo e o que não foi verificado.
 
 Resultado: Resultado: aceito como veio: os cartões passaram a valer até 899px e a tabela volta a partir de 900px. Nas dez telas e nove larguras conferidas no Chrome, nenhuma página rolou para o lado nem escondeu ação. A tabela de manutenções cabe justa a 900px com os dados de demonstração. Não testado em celular real, no Safari nem com leitor de tela.
+
+## 2026-12-06 - Francisco - Claude Code - select no Safari
+
+Prompt:
+> Correção do select no Safari, na branch do PR #19 (feat/estilo-telas). Siga o AGENTS.md e o docs/estilo-telas.md.
+>
+> Problema: no motor do Safari (WebKit), o select de categoria fica menor que os outros campos, porque o Safari ignora altura e espaçamento no select padrão.
+>
+> 1. No acervo/static/acervo/estilo.css, tire a aparência nativa dos select (appearance: none, com o prefixo -webkit-appearance) e desenhe a setinha no próprio CSS, com um SVG embutido em data URI, sem arquivo nem requisição externa. O select precisa ter a mesma altura (pelo menos 44px), borda, raio, padding e font-size (16px) dos outros campos, espaço à direita para a setinha e o mesmo :focus-visible. Se o input de data também ficar com altura diferente no WebKit, iguale também.
+> 2. Só CSS. Não mexa em templates, views, forms nem testes.
+> 3. Confira no Chrome que nada mudou a 320px, 390px, 899px e 900px. Se conseguir abrir um navegador com motor WebKit, confira nele as telas de disponíveis e do relatório. Se não conseguir, diga que não conferiu no WebKit.
+> 4. Rode uv run coverage run manage.py test --shuffle, uv run coverage report e uv run pre-commit run --all-files. Tudo precisa passar e a cobertura precisa continuar acima de 95%.
+> 5. Faça dois commits, em português e sem acentos, sem linha de coautoria e sem pular hook: "fix: ajusta o select no safari" (só o CSS) e "docs: registra o prompt do select no safari" (só o PROMPTS.md).
+> 6. No PROMPTS.md, acrescente no fim a entrada "## 2026-12-06 - Francisco - Claude Code - select no Safari", com este pedido em texto puro, cada linha começando com "> ", e a linha "Resultado:" vazia. Não altere nenhuma entrada antiga, inclusive os Resultados vazios das entradas do estilo, que eu preencho.
+> 7. Faça push na branch do PR #19, mas não faça merge. Não use travessão nem traço médio. No fim, explique o que mudou e o que não foi verificado.
+
+Resultado:
