@@ -182,6 +182,26 @@ Prompt:
 
 Resultado: aceito com ajustes.
 
+## 2026-12-04 - Murilo - Codex - dados iniciais de demonstração
+
+Prompt:
+> Antes de começar, atualize a branch `main` e crie uma branch para esta tarefa:
+> git checkout main
+> git pull
+> git checkout -b chore/dados-iniciais
+>
+> Implemente um comando de gerenciamento Django para carregar dados iniciais do Emprestaí e faça com que ele rode automaticamente no Docker Compose, para que o sistema fique pronto para uso após `docker compose up`.
+>
+> Primeiro, confira os models, as telas e as convenções existentes no projeto. Crie dados úteis para demonstração, como categorias, equipamentos e contas dos três perfis. Use nomes, senhas e exemplos claramente identificados como demonstração, sem incluir dados pessoais reais. O comando deve poder ser executado mais de uma vez sem duplicar registros nem sobrescrever alterações feitas nos dados existentes.
+>
+> Configure o Compose para executar o comando após as migrações e antes de iniciar o servidor web. Preserve a inicialização correta do banco e aguarde sua disponibilidade conforme o padrão já usado no projeto. `docker compose up` deve continuar sendo o único comando necessário para iniciar o sistema.
+>
+> Escreva testes para o comando, cobrindo a criação dos dados esperados e uma segunda execução sem duplicações ou sobrescrita de dados existentes. Siga os padrões de testes do projeto, com `TestCase` do Django, separando testes unitários e de integração conforme apropriado. Confira também a configuração do Compose e documente no README as contas e credenciais de demonstração, deixando claro que são apenas para desenvolvimento e demonstração.
+>
+> Registre o prompt no `PROMPTS.md` conforme as instruções do projeto, deixando a linha “Resultado:” para eu preencher. Não faça commit. Ao final, rode os comandos de qualidade e testes definidos no `AGENTS.md` e explique o que foi alterado e os resultados.
+
+Resultado: aceito com ajustes: a revisão pediu volume de dados e o cenário das três recusas, que vieram nos ajustes do PR 18.
+
 ## 2026-12-04 - Murilo - Codex - história 10, relatório de empréstimos
 
 Prompt:
@@ -229,6 +249,7 @@ Prompt:
 > Respostas de esclarecimento: 1: devolução prevista. 2: data de entrega.
 
 Resultado: aceito como veio.
+
 ## 2026-12-04 - Murilo - Codex - história 8, gestão de manutenção
 
 Prompt:
@@ -270,6 +291,9 @@ Prompt:
 > 6. Sem travessão nem traço médio em código, textos e documentos (regra do AGENTS.md).
 > 7. No fim, rode uv run ruff format ., depois uv run manage.py test --shuffle e uv run pre-commit run --all-files. Os três precisam passar.
 > 8. Não faça commit.
+
+Resultado: aceito como veio.
+
 ## 2026-12-04 - Murilo - Codex - história 7, registro de devolução
 
 Prompt:
@@ -302,7 +326,7 @@ Prompt:
 > 9. Sem travessão nem traço médio em código, textos e documentos (regra do AGENTS.md).
 > 10. No fim, rode uv run ruff format ., depois uv run manage.py test --shuffle e uv run pre-commit run --all-files. Os três precisam passar. Não faça commit. Me explique o que mudou e que decisões você tomou.
 
-Resultado: aceito após ajustes.
+Resultado: aceito após ajustes. corrigido o teste do histórico para converter as datas com timezone.localtime(), evitando falhas após as 21h, e bloqueada a entrega de equipamentos fora de uso ou com manutenção aberta, com testes de recusa e de entrega após a liberação.
 
 ## 2026-12-05 - Murilo - Codex - ajustes da revisão do PR 16
 
@@ -325,3 +349,25 @@ Prompt:
 > 4. `uv run manage.py test --shuffle` e `uv run pre-commit run --all-files`, depois commit `docs: corrige readme e prompts apos merge da main` e push.
 
 Resultado: aceito após ajustes: corrigida a tabela de telas por perfil, mantida uma única entrada da história 7 no PROMPTS.md e acrescentada esta entrada da revisão.
+
+## 2026-12-05 - Murilo - Codex - ajustes da revisão do PR 18
+
+Prompt:
+> Na branch chore/dados-iniciais (PR #18), integre origin/main preservando as histórias 7, 8 e 10, as linhas do README e as entradas do PROMPTS.md. Amplie carregar_dados_iniciais com quatro categorias, cerca de dez equipamentos e contas de demonstração, incluindo demo_atrasado. Crie com get_or_create, usando datas relativas a timezone.localdate(), sem duplicar registros nem sobrescrever alterações. Prepare cenários das recusas das histórias 2, 5 e 6, um fluxo de empréstimo sem recusa, seis empréstimos devolvidos para o relatório e equipamentos em estados de manutenção variados. Teste as recusas e o fluxo pelos models, idempotência e consultas atrasados_no_periodo() e mais_usados(). Atualize o README com as credenciais e um roteiro das histórias 2, 5, 6, 7 e 10. Ajuste os resultados indicados no PROMPTS.md, remova o bloco css do prompt dos dados iniciais, acrescente esta entrada em texto puro com Resultado vazio e finalize com quebra de linha. Siga AGENTS.md, execute uv run ruff format ., uv run manage.py test --shuffle e uv run pre-commit run --all-files. Não faça commit.
+
+Resultado: aceito após ajustes. ampliados os dados iniciais e atualizado o README com demo_atrasado e o roteiro da apresentação.
+
+## 2026-12-05 - Murilo - Codex - segunda revisão do PR 18
+
+Prompt:
+> Na branch chore/dados-iniciais (PR #18), aplique a revisão do PR. Não faça merge nem rebase: só edite os arquivos.
+>
+> 1. Em carregar_dados_iniciais, crie o cenário de empréstimos, devoluções do histórico e manutenções só uma vez: se já existir algum empréstimo de usuário cujo username começa com demo_, pule essa parte. Categorias, equipamentos e contas continuam com get_or_create. Acrescente em acervo/tests/unit/test_dados_iniciais.py um teste que roda o comando, roda de novo com unittest.mock.patch("django.utils.timezone.localdate") devolvendo o dia seguinte e confere que as contagens de Emprestimo, Devolucao e Manutencao não mudaram.
+> 2. Crie o equipamento NB-003 ("Notebook reserva", Notebooks) e use ele no pedido APROVADO do demo_solicitante que demonstra a recusa da história 6, no lugar do NB-001. Ajuste o teste da recusa.
+> 3. Na manutenção encerrada da CAM-003, depois de criar, ajuste data_inicio para 5 dias atrás com Manutencao.objects.filter(pk=...).update(...), para o início ficar antes do fim. Nos empréstimos DEVOLVIDO do histórico, ajuste Devolucao.data_devolucao para a data da devolução prevista do empréstimo, também com update. Teste que a manutenção encerrada tem data_inicio < data_fim.
+> 4. No README, em "Roteiro da demonstração": no começo, acrescente "Para voltar os dados ao estado inicial: docker compose down -v e docker compose up." Reescreva o passo da história 2: entrar como demo_solicitante, em /disponiveis/ filtrar de hoje até amanhã, clicar em "Pedir" na CAM-001 e, na tela do pedido, trocar as datas para daqui a 3 e 4 dias. O pedido é recusado com a mensagem de que a câmera já está reservada. No passo da história 6, troque o notebook pelo NB-003.
+> 5. No PROMPTS.md, sem mudar o texto de nenhum prompt: garanta uma linha em branco antes de cada título ## e antes de cada linha Resultado:; volte ao texto do main para os resultados da história 10 e da revisão do PR 16; deixe Resultado vazio nas entradas dados iniciais de demonstração, história 8 e segunda revisão do PR 18. Remova a cerca css da entrada de dados iniciais. Escreva o arquivo com quebras LF, sem CR, e com quebra de linha final.
+>
+> Siga o AGENTS.md. Rode uv run ruff format ., uv run manage.py test --shuffle e uv run pre-commit run --all-files. Os três precisam passar. Mostre git diff origin/main -- PROMPTS.md e liste as linhas Resultado vazias. Não faça commit.
+
+Resultado: aceito após ajustes: a criação do cenário agora é ignorada quando já existem empréstimos de contas demo.

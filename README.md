@@ -58,7 +58,30 @@ docker compose up
 | web (Django) | 8000 | http://localhost:8000/ |
 | db (PostgreSQL) | 5432 | só entre os contêineres |
 
-As migrações rodam sozinhas ao subir. O `.env` é opcional: para trocar usuário ou senha do banco, copie o `.env.example` para `.env`.
+As migrações e a carga de dados iniciais rodam sozinhas ao subir. O `.env` é opcional: para trocar usuário ou senha do banco, copie o `.env.example` para `.env`.
+
+### Contas de demonstração
+
+Estas contas e os dados associados são criados automaticamente para desenvolvimento e demonstração. Não use estas credenciais em produção.
+
+| Perfil | Usuário | Senha |
+|---|---|---|
+| Solicitante | `demo_solicitante` | `Demo-Solicitante-123!` |
+| Gestor do acervo | `demo_gestor` | `Demo-Gestor-123!` |
+| Administrador | `demo_admin` | `Demo-Admin-123!` |
+| Solicitante com atraso | `demo_atrasado` | `Demo-Atrasado-123!` |
+
+O comando `uv run manage.py carregar_dados_iniciais` também pode ser executado manualmente. Ele preserva registros existentes com os mesmos nomes, códigos patrimoniais e usuários.
+
+### Roteiro da demonstração
+
+Para voltar os dados ao estado inicial: `docker compose down -v` e `docker compose up`.
+
+1. História 2: entre como `demo_solicitante`. Em `/disponiveis/`, filtre de hoje até amanhã, clique em "Pedir" na CAM-001 e, na tela do pedido, troque as datas para daqui a 3 e 4 dias. O pedido é recusado com a mensagem de que a câmera já está reservada.
+2. História 5: entre como `demo_gestor`, abra `/pedidos-pendentes/` e tente aprovar o pedido de demo_atrasado. A mensagem informa que o Notebook de campo está pendente de devolução em atraso.
+3. História 6: como gestor, abra `/emprestimos-aprovados/` e tente entregar o notebook NB-003 aprovado para demo_solicitante. A entrega é recusada porque a conta já atingiu o limite de 1 item da categoria Notebooks.
+4. História 7: como gestor, abra `/emprestimos-em-andamento/` e registre a devolução de um item. O projetor de demonstração está aprovado para concluir uma entrega e devolução sem recusa.
+5. História 10: entre como `demo_admin`, abra `/relatorio/` e consulte os empréstimos atrasados e os equipamentos mais usados, filtrando por categoria e período.
 
 ## Telas por perfil
 
