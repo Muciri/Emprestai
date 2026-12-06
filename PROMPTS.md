@@ -371,3 +371,51 @@ Prompt:
 > Siga o AGENTS.md. Rode uv run ruff format ., uv run manage.py test --shuffle e uv run pre-commit run --all-files. Os três precisam passar. Mostre git diff origin/main -- PROMPTS.md e liste as linhas Resultado vazias. Não faça commit.
 
 Resultado: aceito após ajustes: a criação do cenário agora é ignorada quando já existem empréstimos de contas demo.
+
+## 2026-12-05 - Francisco - Claude Code - estilo das telas
+
+Prompt:
+> Etapa 9 do plano: estilo das telas. Siga o AGENTS.md e o docs/estilo-telas.md, que traz as regras de estilo, as heurísticas de Nielsen e de mobile, o texto da tela de login e a verificação. Trabalhe na branch feat/estilo-telas, criada a partir de origin/main atualizada (git fetch origin).
+>
+> 1. Tire o <style> de acervo/templates/base.html e crie acervo/static/acervo/estilo.css, carregado com {% load static %}. Sem CDN, sem framework CSS e sem JavaScript: o sistema precisa funcionar só com docker compose up, sem internet.
+> 2. Estilize o que todas as telas usam, refaça a tela de login como o documento descreve e confira que a página 403 também fica com o estilo.
+> 3. Não mexa em models, views, settings, regras de negócio nem no texto das mensagens. Mude a estrutura dos templates só no mínimo que o documento permite.
+> 4. Crie acervo/tests/integration/test_estilo.py com o teste de integração descrito no documento: o CSS é encontrado pelo staticfiles e login, início e 403 trazem o link para ele.
+> 5. Rode uv run ruff format ., uv run coverage run manage.py test --shuffle, uv run coverage report e uv run pre-commit run --all-files. Tudo precisa passar e a cobertura precisa continuar acima de 95%.
+> 6. Acrescente uma entrada no fim do PROMPTS.md com o título "## 2026-12-05 - Francisco - Claude Code - estilo das telas", este pedido em texto puro, cada linha começando com "> ", e a linha "Resultado:" vazia. Não altere nenhuma entrada antiga. Linha em branco antes do título e antes de "Resultado:", quebras LF e quebra de linha no fim. Mostre git diff -- PROMPTS.md.
+> 7. Não use travessão nem traço médio. Não faça commit nem push. No fim, explique o que mudou em cada arquivo e qual heurística cada decisão atende, diga qual teste quebra se alguém apagar o link do CSS do base.html e o que você não conseguiu verificar.
+
+Resultado: aceito com ajustes: o assistente trocou {{ form.as_p }} por {{ form }} em dez templates para mostrar o erro abaixo do campo e colocou as mensagens dentro do main, além do mínimo pedido; a conferência no Chrome a 320px e 1024px corrigiu a borda do campo inválido e o alinhamento do menu. Não foi testado com docker compose nem no Safari, e a 320px as ações Aprovar e Negar só aparecem rolando a tabela.
+
+## 2026-12-05 - Francisco - Claude Code - ajuste do estilo no celular
+
+Prompt:
+> Ajuste da etapa 9, estilo das telas no celular. Continue na branch feat/estilo-telas, sem criar outra, e siga o AGENTS.md e o docs/estilo-telas.md.
+>
+> Problema: a 320px, as colunas de ação das tabelas, como Aprovar e Negar em pedidos pendentes, só aparecem rolando a tabela para o lado. Em celular, a ação principal da tela não pode ficar escondida.
+>
+> 1. Em tela estreita (até 639px), faça as tabelas de listagem virarem uma lista de cartões: cada linha vira um bloco, cada célula mostra o nome da coluna antes do valor, e os botões e links de ação ficam visíveis sem rolar para o lado. Acima de 640px, a tabela continua como está.
+> 2. Para isso, acrescente data-label="..." em cada <td> das tabelas, com o mesmo texto do <th> da coluna, e esconda o <thead> só visualmente no estreito, sem display: none. Não mude nenhum texto, view, model ou regra. Mantenha a linha de estado vazio (colspan) legível, o destaque de .atrasado e os alvos de toque de pelo menos 44px.
+> 3. Atualize no docs/estilo-telas.md só a linha de mobile sobre tabelas, que hoje diz que elas rolam dentro delas, para dizer que no estreito as linhas viram cartões.
+> 4. Confira no navegador as larguras 320px, 390px, 899px, 900px e 1024px, com os dados de demonstração: sem rolagem horizontal da página, ações visíveis em pedidos pendentes, entregas, devoluções, manutenções, meus empréstimos e disponíveis, e o login trocando de uma para duas colunas em 900px. Confira também com a emulação de movimento reduzido ligada. Diga o que não conseguiu conferir.
+> 5. Rode uv run coverage run manage.py test --shuffle, uv run coverage report e uv run pre-commit run --all-files. Tudo precisa passar e a cobertura precisa continuar acima de 95%.
+> 6. Acrescente uma entrada no fim do PROMPTS.md com o título "## 2026-12-05 - Francisco - Claude Code - ajuste do estilo no celular", este pedido em texto puro, cada linha começando com "> ", e a linha "Resultado:" vazia. Não altere nenhuma entrada antiga, inclusive o Resultado da entrada do estilo das telas. Linha em branco antes do título e antes de "Resultado:", quebras LF e quebra de linha no fim. Mostre git diff -- PROMPTS.md.
+> 7. Não use travessão nem traço médio. Não faça commit nem push. No fim, explique o que mudou em cada arquivo, qual teste quebra se alguém apagar um data-label e o que não foi verificado.
+
+Resultado: Resultado: aceito com ajustes: os cartões resolveram as ações escondidas a 320px, mas a conferência extra em 640px e 768px achou ações escondidas e rolagem lateral em manutenções, corrigidas na entrada seguinte (largura dos cartões). Dois testes de meus empréstimos passaram a procurar a célula pelo data-label, e um teste novo confere que cada data-label bate com o cabeçalho da coluna.
+
+## 2026-12-05 - Francisco - Claude Code - largura dos cartões
+
+Prompt:
+> Ajuste da etapa 9, largura dos cartões das tabelas. Continue na branch feat/estilo-telas, sem criar outra, e siga o AGENTS.md e o docs/estilo-telas.md.
+>
+> Problema: entre 640px e uns 700px, as ações de algumas tabelas ficam escondidas na rolagem de dentro da tabela, e entre 768px e uns 800px a página de manutenções rola para o lado, porque as seis colunas não cabem.
+>
+> 1. No acervo/static/acervo/estilo.css, troque o ponto de virada das tabelas: cartões até 899px e tabela a partir de 900px, a mesma largura em que o login passa para duas colunas. Mude só os pontos de virada das tabelas, nada mais.
+> 2. No docs/estilo-telas.md, atualize só a linha das tabelas no mobile, para 899px e 900px.
+> 3. Confira no navegador, nas dez telas de listagem com os dados de demonstração, as larguras 320px, 640px, 700px, 768px, 800px, 810px, 899px, 900px e 1024px: sem rolagem horizontal da página e com as ações visíveis. Diga o que não conseguiu conferir.
+> 4. Rode uv run coverage run manage.py test --shuffle, uv run coverage report e uv run pre-commit run --all-files. Tudo precisa passar e a cobertura precisa continuar acima de 95%.
+> 5. Acrescente uma entrada no fim do PROMPTS.md com o título "## 2026-12-05 - Francisco - Claude Code - largura dos cartões", este pedido em texto puro, cada linha começando com "> ", e a linha "Resultado:" vazia. Não altere nenhuma entrada antiga, inclusive os Resultados já preenchidos. Linha em branco antes do título e antes de "Resultado:", quebras LF e quebra de linha no fim. Mostre git diff -- PROMPTS.md.
+> 6. Não use travessão nem traço médio. Não faça commit nem push. No fim, explique o que mudou em cada arquivo e o que não foi verificado.
+
+Resultado: Resultado: aceito como veio: os cartões passaram a valer até 899px e a tabela volta a partir de 900px. Nas dez telas e nove larguras conferidas no Chrome, nenhuma página rolou para o lado nem escondeu ação. A tabela de manutenções cabe justa a 900px com os dados de demonstração. Não testado em celular real, no Safari nem com leitor de tela.
