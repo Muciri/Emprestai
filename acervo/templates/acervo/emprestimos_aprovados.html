@@ -11,11 +11,11 @@
     <tbody>
       {% for emprestimo in emprestimos %}
         <tr>
-          <td>{{ emprestimo.solicitante.get_full_name|default:emprestimo.solicitante.username }}</td>
-          <td>{{ emprestimo.equipamento }}</td>
-          <td>{{ emprestimo.equipamento.categoria }}</td>
-          <td>{{ emprestimo.data_retirada_prevista|date:"d/m/Y" }}</td>
-          <td>
+          <td data-label="Solicitante">{{ emprestimo.solicitante.get_full_name|default:emprestimo.solicitante.username }}</td>
+          <td data-label="Equipamento">{{ emprestimo.equipamento }}</td>
+          <td data-label="Categoria">{{ emprestimo.equipamento.categoria }}</td>
+          <td data-label="Retirada">{{ emprestimo.data_retirada_prevista|date:"d/m/Y" }}</td>
+          <td data-label="Entrega">
             <form method="post" action="{% url 'registrar_entrega' emprestimo.pk %}">
               {% csrf_token %}<button type="submit">Registrar entrega</button>
             </form>

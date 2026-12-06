@@ -64,8 +64,12 @@ class MeusEmprestimosTests(TestCase):
         resposta = self.client.get(self.url)
 
         self.assertContains(resposta, '<tr class="atrasado">', count=1)
-        self.assertContains(resposta, "<td>Atrasado</td>", count=1)
-        self.assertContains(resposta, "<td>Em andamento</td>", count=1)
+        self.assertContains(
+            resposta, '<td data-label="Situação">Atrasado</td>', count=1
+        )
+        self.assertContains(
+            resposta, '<td data-label="Situação">Em andamento</td>', count=1
+        )
 
     def test_sem_pedidos(self):
         self.client.force_login(self.ana)

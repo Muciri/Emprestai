@@ -17,10 +17,10 @@
     <tbody>
       {% for categoria in categorias %}
         <tr>
-          <td>{{ categoria.nome }}</td>
-          <td>{{ categoria.prazo_maximo_dias }} dia{{ categoria.prazo_maximo_dias|pluralize }}</td>
-          <td>{{ categoria.limite_itens }} ite{{ categoria.limite_itens|pluralize:"m,ns" }}</td>
-          <td><a href="{% url 'categoria_editar' categoria.pk %}">Alterar regras</a></td>
+          <td data-label="Categoria">{{ categoria.nome }}</td>
+          <td data-label="Prazo máximo">{{ categoria.prazo_maximo_dias }} dia{{ categoria.prazo_maximo_dias|pluralize }}</td>
+          <td data-label="Limite por solicitante">{{ categoria.limite_itens }} ite{{ categoria.limite_itens|pluralize:"m,ns" }}</td>
+          <td data-label=""><a href="{% url 'categoria_editar' categoria.pk %}">Alterar regras</a></td>
         </tr>
       {% empty %}
         <tr><td colspan="4">Nenhuma categoria cadastrada.</td></tr>

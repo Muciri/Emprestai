@@ -10,15 +10,15 @@
     <tbody>
       {% for manutencao in manutencoes %}
         <tr>
-          <td>{{ manutencao.motivo }}</td>
-          <td>{{ manutencao.data_inicio|date:"d/m/Y H:i" }}</td>
-          <td>{{ manutencao.data_fim|date:"d/m/Y H:i"|default:"-" }}</td>
-          <td>{% if manutencao.data_fim %}Encerrada{% else %}Em aberto{% endif %}</td>
+          <td data-label="Motivo">{{ manutencao.motivo }}</td>
+          <td data-label="Início">{{ manutencao.data_inicio|date:"d/m/Y H:i" }}</td>
+          <td data-label="Término">{{ manutencao.data_fim|date:"d/m/Y H:i"|default:"-" }}</td>
+          <td data-label="Situação">{% if manutencao.data_fim %}Encerrada{% else %}Em aberto{% endif %}</td>
         </tr>
       {% empty %}
         <tr><td colspan="4">Nenhuma manutenção registrada para este equipamento.</td></tr>
       {% endfor %}
     </tbody>
   </table>
-  <a href="{% url 'manutencoes' %}">Voltar às manutenções</a>
+  <a class="secundario" href="{% url 'manutencoes' %}">Voltar às manutenções</a>
 {% endblock %}

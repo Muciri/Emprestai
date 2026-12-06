@@ -11,11 +11,11 @@
     <tbody>
       {% for emprestimo in emprestimos %}
         <tr{% if emprestimo.atrasado %} class="atrasado"{% endif %}>
-          <td>{{ emprestimo.solicitante.get_full_name|default:emprestimo.solicitante.username }}</td>
-          <td>{{ emprestimo.equipamento }}</td>
-          <td>{{ emprestimo.data_entrega|date:"d/m/Y H:i" }}</td>
-          <td>{{ emprestimo.data_devolucao_prevista|date:"d/m/Y" }}</td>
-          <td><a href="{% url 'registrar_devolucao' emprestimo.pk %}">Registrar devolução</a></td>
+          <td data-label="Solicitante">{{ emprestimo.solicitante.get_full_name|default:emprestimo.solicitante.username }}</td>
+          <td data-label="Equipamento">{{ emprestimo.equipamento }}</td>
+          <td data-label="Entrega">{{ emprestimo.data_entrega|date:"d/m/Y H:i" }}</td>
+          <td data-label="Devolução prevista">{{ emprestimo.data_devolucao_prevista|date:"d/m/Y" }}</td>
+          <td data-label="Ação"><a href="{% url 'registrar_devolucao' emprestimo.pk %}">Registrar devolução</a></td>
         </tr>
       {% empty %}
         <tr><td colspan="5">Não há empréstimos em andamento.</td></tr>

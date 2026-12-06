@@ -7,8 +7,8 @@
   <p>Categoria {{ equipamento.categoria }}: prazo máximo de {{ equipamento.categoria.prazo_maximo_dias }} dia{{ equipamento.categoria.prazo_maximo_dias|pluralize }}.</p>
   <form method="post">
     {% csrf_token %}
-    {{ form.as_p }}
+    {{ form }}
     <button type="submit">Enviar pedido</button>
-    <a href="{% url 'disponiveis' %}">Voltar</a>
+    <a class="secundario" href="{% url 'disponiveis' %}">Voltar</a>
   </form>
 {% endblock %}

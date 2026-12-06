@@ -1,0 +1,738 @@
+:root {
+  --fundo: #f1f0ea;
+  --superficie: #ffffff;
+  --superficie-suave: #f8f7f3;
+  --texto: #16233d;
+  --texto-suave: #4f5a6b;
+  --borda: #d8d5cb;
+  --borda-campo: #737b87;
+  --destaque: #1f5a96;
+  --destaque-escuro: #16416f;
+  --sucesso: #1d6b3c;
+  --sucesso-fundo: #e5f2ea;
+  --erro: #b0261d;
+  --erro-fundo: #fbe9e7;
+  --aviso: #8a5300;
+  --aviso-fundo: #fcf0d9;
+  --info: #45556b;
+  --info-fundo: #e8ecf1;
+
+  --fonte-titulo: Georgia, serif;
+  --fonte-texto: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --espaco-1: 0.25rem;
+  --espaco-2: 0.5rem;
+  --espaco-3: 1rem;
+  --espaco-4: 1.5rem;
+  --espaco-5: 2rem;
+  --espaco-6: 3rem;
+
+  --raio: 0.375rem;
+  --raio-grande: 0.75rem;
+  --alvo: 2.75rem;
+  --largura: 72rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--texto);
+  font-family: var(--fonte-texto);
+  line-height: 1.5;
+}
+
+h1,
+h2 {
+  font-family: var(--fonte-titulo);
+  line-height: 1.2;
+}
+
+h1 {
+  margin: 0 0 var(--espaco-3);
+  font-size: 1.75rem;
+}
+
+h2 {
+  margin: var(--espaco-5) 0 var(--espaco-3);
+  font-size: 1.25rem;
+}
+
+p {
+  max-width: 65ch;
+}
+
+a {
+  color: var(--destaque);
+  text-underline-offset: 0.15em;
+}
+
+a:hover {
+  color: var(--destaque-escuro);
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--destaque);
+  outline-offset: 2px;
+}
+
+/* Ir para o conteúdo: fica fora da tela até receber o foco do teclado */
+.pular {
+  position: absolute;
+  top: var(--espaco-2);
+  left: var(--espaco-2);
+  z-index: 10;
+  padding: var(--espaco-2) var(--espaco-3);
+  border-radius: var(--raio);
+  background: var(--texto);
+  color: var(--superficie);
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+
+.pular:focus {
+  transform: none;
+}
+
+.pular:hover {
+  color: var(--superficie);
+}
+
+/* Cabeçalho e menu */
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2) var(--espaco-3);
+  padding: var(--espaco-2) var(--espaco-3);
+  border-bottom: 1px solid var(--borda);
+  background: var(--superficie);
+}
+
+.marca {
+  margin: 0;
+  color: var(--texto);
+  font-family: var(--fonte-titulo);
+  font-size: 1.375rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+header .marca {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--alvo);
+}
+
+header nav {
+  display: flex;
+  flex-wrap: wrap;
+  flex-basis: 100%;
+  gap: var(--espaco-2);
+}
+
+header nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--alvo);
+  padding: 0 var(--espaco-3);
+  color: var(--texto);
+  text-decoration: none;
+}
+
+header nav a:hover {
+  background: var(--superficie-suave);
+  color: var(--texto);
+}
+
+header nav a[aria-current="page"] {
+  box-shadow: inset 0 -3px 0 var(--destaque);
+  color: var(--destaque);
+  font-weight: 700;
+}
+
+.usuario {
+  color: var(--texto-suave);
+}
+
+header form {
+  margin: 0;
+}
+
+/* Conteúdo */
+
+main {
+  max-width: var(--largura);
+  margin: 0 auto;
+  padding: var(--espaco-4) var(--espaco-3) var(--espaco-6);
+}
+
+/* Mensagens: a borda lateral e o fundo distinguem o tipo, não só a cor do texto */
+
+.mensagens {
+  margin-bottom: var(--espaco-4);
+}
+
+.mensagens ul {
+  display: grid;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mensagens li {
+  padding: var(--espaco-3);
+  border: 1px solid var(--borda);
+  border-left: 0.375rem solid var(--info);
+  border-radius: var(--raio);
+  background: var(--info-fundo);
+}
+
+.mensagens .success {
+  border-left-color: var(--sucesso);
+  background: var(--sucesso-fundo);
+}
+
+.mensagens .error {
+  border-left-color: var(--erro);
+  background: var(--erro-fundo);
+  font-weight: 600;
+}
+
+.mensagens .warning {
+  border-left-color: var(--aviso);
+  background: var(--aviso-fundo);
+}
+
+.mensagens .info {
+  border-left-color: var(--info);
+  background: var(--info-fundo);
+}
+
+/* Tabelas: no estreito cada linha vira um cartão e cada célula mostra o nome da
+   coluna, que vem do data-label. A partir de 900px volta a ser tabela. */
+
+table {
+  display: block;
+  margin: 0 0 var(--espaco-4);
+  border-spacing: 0;
+}
+
+/* Cabeçalho escondido só na tela: o leitor de tela continua lendo */
+thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+tbody {
+  display: grid;
+  gap: var(--espaco-3);
+}
+
+tr {
+  display: block;
+  padding: var(--espaco-2) 0;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--superficie);
+}
+
+th {
+  padding: var(--espaco-2) var(--espaco-3);
+  border-bottom: 1px solid var(--borda);
+  background: var(--superficie-suave);
+  color: var(--texto-suave);
+  font-size: 0.875rem;
+  text-align: left;
+  vertical-align: middle;
+}
+
+td {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  column-gap: var(--espaco-3);
+  padding: var(--espaco-1) var(--espaco-3);
+  overflow-wrap: anywhere;
+}
+
+td::before {
+  color: var(--texto-suave);
+  font-size: 0.875rem;
+  font-weight: 600;
+  content: attr(data-label);
+}
+
+/* O :where deixa estas regras com a especificidade de td, para a tabela de 900px
+   em diante sobrescrever sem precisar repetir os seletores */
+
+/* Célula com botão ou link: as ações ocupam a largura do cartão, abaixo do nome da coluna */
+td:where(:has(form, a)) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2) var(--espaco-3);
+}
+
+td:where(:has(form, a))::before {
+  flex-basis: 100%;
+}
+
+td:where([data-label=""], [colspan])::before {
+  content: none;
+}
+
+/* Estado vazio: só a linha de "nenhum" usa colspan */
+td:where([colspan]) {
+  display: block;
+  padding: var(--espaco-4) var(--espaco-3);
+  color: var(--texto-suave);
+  text-align: center;
+}
+
+/* Atrasado: cor, negrito, fundo e faixa lateral */
+.atrasado {
+  border-left: 0.375rem solid var(--erro);
+  background: var(--erro-fundo);
+  color: var(--erro);
+  font-weight: 700;
+}
+
+td form {
+  margin: 0;
+}
+
+/* Separa a ação destrutiva da aprovação */
+td form + form {
+  margin-left: var(--espaco-3);
+}
+
+td:not([colspan]) a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--alvo);
+}
+
+td button {
+  padding: var(--espaco-1) var(--espaco-3);
+}
+
+/* Lista de equipamentos da tela de manutenção */
+
+main > ul {
+  margin: 0 0 var(--espaco-4);
+  padding: 0;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--superficie);
+  list-style: none;
+}
+
+main > ul > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--espaco-3);
+  padding: var(--espaco-2) var(--espaco-3);
+  border-bottom: 1px solid var(--borda);
+}
+
+main > ul > li:last-child {
+  border-bottom: 0;
+}
+
+main > ul > li > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--alvo);
+}
+
+/* Formulários: rótulo sempre visível acima do campo, erro logo abaixo */
+
+main > form {
+  max-width: 36rem;
+  margin: 0 0 var(--espaco-4);
+  padding: var(--espaco-4) var(--espaco-3);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-grande);
+  background: var(--superficie);
+}
+
+form > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-1);
+  margin-bottom: var(--espaco-3);
+}
+
+/* O Django escreve o erro antes do campo; aqui ele aparece depois */
+form > div > .errorlist {
+  order: 1;
+}
+
+label {
+  font-weight: 600;
+}
+
+.helptext {
+  color: var(--texto-suave);
+  font-size: 0.875rem;
+}
+
+input:not([type="hidden"]),
+select,
+textarea {
+  width: 100%;
+  min-height: var(--alvo);
+  padding: var(--espaco-2) var(--espaco-3);
+  border: 1px solid var(--borda-campo);
+  border-radius: var(--raio);
+  background: var(--superficie);
+  color: var(--texto);
+  font: inherit;
+  /* 16px ou mais evita o zoom automático do iOS ao focar o campo */
+  font-size: max(1rem, 16px);
+}
+
+textarea {
+  min-height: 6rem;
+  resize: vertical;
+}
+
+input[aria-invalid="true"],
+select[aria-invalid="true"],
+textarea[aria-invalid="true"] {
+  border: 2px solid var(--erro);
+}
+
+.errorlist {
+  margin: 0;
+  padding: 0;
+  color: var(--erro);
+  font-weight: 600;
+  list-style: none;
+}
+
+.errorlist.nonfield {
+  margin-bottom: var(--espaco-3);
+  padding: var(--espaco-3);
+  border-left: 0.375rem solid var(--erro);
+  border-radius: var(--raio);
+  background: var(--erro-fundo);
+}
+
+/* Botões: primário, secundário e de perigo */
+
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--alvo);
+  min-height: var(--alvo);
+  padding: var(--espaco-2) var(--espaco-4);
+  border: 2px solid var(--destaque);
+  border-radius: var(--raio);
+  background: var(--destaque);
+  color: var(--superficie);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: var(--destaque-escuro);
+  background: var(--destaque-escuro);
+}
+
+button.secundario {
+  border-color: var(--borda-campo);
+  background: var(--superficie);
+  color: var(--texto);
+}
+
+button.secundario:hover {
+  background: var(--superficie-suave);
+}
+
+button.perigo {
+  border-color: var(--erro);
+  background: var(--superficie);
+  color: var(--erro);
+}
+
+button.perigo:hover {
+  background: var(--erro);
+  color: var(--superficie);
+}
+
+/* Voltar continua link: fica ao lado do botão, com área de toque maior */
+a.secundario {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--alvo);
+}
+
+/* No estreito, o botão primário ocupa a largura toda e o Voltar fica embaixo */
+main > form > button[type="submit"] {
+  width: 100%;
+}
+
+main > form > a.secundario {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--espaco-2);
+}
+
+/* Login */
+
+.pagina-login main {
+  display: grid;
+  align-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.login {
+  display: grid;
+  grid-template-areas:
+    "cartao"
+    "apresentacao";
+  gap: var(--espaco-5);
+}
+
+.login-cartao {
+  grid-area: cartao;
+  padding: var(--espaco-4) var(--espaco-3);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-grande);
+  background: var(--superficie);
+}
+
+.login-cartao h2 {
+  margin-top: var(--espaco-2);
+  font-size: 1.5rem;
+}
+
+.login-cartao button[type="submit"] {
+  width: 100%;
+}
+
+.login-apresentacao {
+  grid-area: apresentacao;
+}
+
+.rotulo {
+  margin: 0 0 var(--espaco-2);
+  color: var(--texto-suave);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.login-apresentacao h1 {
+  font-size: 2rem;
+}
+
+.chamada {
+  color: var(--texto-suave);
+  font-size: 1.125rem;
+}
+
+.recursos,
+.perfis {
+  display: grid;
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recursos {
+  counter-reset: recurso;
+}
+
+.recursos li {
+  position: relative;
+  padding-left: 2.75rem;
+  counter-increment: recurso;
+}
+
+/* Numeração 01, 02... feita pelo CSS, para o leitor de tela não ler o número duas vezes */
+.recursos li::before {
+  position: absolute;
+  left: 0;
+  color: var(--destaque);
+  font-family: var(--fonte-titulo);
+  font-weight: 700;
+  content: counter(recurso, decimal-leading-zero);
+}
+
+.perfis li {
+  padding-left: var(--espaco-3);
+  border-left: 3px solid var(--borda);
+}
+
+/* A partir de 640px */
+@media (min-width: 40rem) {
+  main {
+    padding: var(--espaco-5) var(--espaco-4) var(--espaco-6);
+  }
+
+  main > form {
+    padding: var(--espaco-4);
+  }
+
+  main > form > button[type="submit"] {
+    width: auto;
+  }
+
+  main > form > a.secundario {
+    display: inline-flex;
+    margin: 0 0 0 var(--espaco-3);
+  }
+
+  /* Filtros em linha: campos lado a lado e o botão alinhado com eles */
+  main > form.filtro {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    align-items: end;
+    gap: var(--espaco-3);
+    max-width: none;
+  }
+
+  .filtro > div {
+    margin-bottom: 0;
+  }
+
+  .filtro > .errorlist {
+    grid-column: 1 / -1;
+    margin-bottom: 0;
+  }
+
+  .login-cartao {
+    padding: var(--espaco-5);
+  }
+}
+
+/* A partir de 768px */
+@media (min-width: 48rem) {
+  h1 {
+    font-size: 2rem;
+  }
+}
+
+/* A partir de 900px a tabela volta: cabeçalho visível, uma linha por registro e a
+   largura toda */
+@media (min-width: 56.25rem) {
+  table {
+    display: table;
+    width: 100%;
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    background: var(--superficie);
+  }
+
+  thead {
+    display: table-header-group;
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+  }
+
+  tbody {
+    display: table-row-group;
+  }
+
+  tr {
+    display: table-row;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+
+  td {
+    display: table-cell;
+    padding: var(--espaco-2) var(--espaco-3);
+    border-bottom: 1px solid var(--borda);
+    text-align: left;
+    vertical-align: middle;
+    overflow-wrap: normal;
+  }
+
+  td::before {
+    content: none;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  td[colspan] {
+    padding: var(--espaco-5) var(--espaco-3);
+    text-align: center;
+  }
+
+  .atrasado > td:first-child {
+    box-shadow: inset 0.25rem 0 0 var(--erro);
+  }
+
+  td form {
+    display: inline-block;
+    margin: var(--espaco-1) var(--espaco-2) var(--espaco-1) 0;
+  }
+}
+
+/* A partir de 900px o login tem duas colunas: apresentação à esquerda */
+@media (min-width: 56.25rem) {
+  .login {
+    grid-template-columns: 3fr 2fr;
+    grid-template-areas: "apresentacao cartao";
+    align-items: center;
+    gap: var(--espaco-6);
+  }
+
+  .login-apresentacao h1 {
+    font-size: 2.75rem;
+  }
+}
+
+/* A partir de 1024px o menu fica ao lado da marca e o usuário vai para a direita */
+@media (min-width: 64rem) {
+  header {
+    padding: var(--espaco-2) var(--espaco-5);
+  }
+
+  header nav {
+    flex: 1 1 auto;
+  }
+
+  .usuario {
+    margin-left: auto;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  a,
+  button {
+    transition:
+      background-color 0.15s,
+      border-color 0.15s,
+      color 0.15s;
+  }
+}

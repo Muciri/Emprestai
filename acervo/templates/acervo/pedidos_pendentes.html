@@ -11,16 +11,16 @@
     <tbody>
       {% for pedido in pedidos %}
         <tr>
-          <td>{{ pedido.solicitante.get_full_name|default:pedido.solicitante.username }}</td>
-          <td>{{ pedido.equipamento }}</td>
-          <td>{{ pedido.data_retirada_prevista|date:"d/m/Y" }}</td>
-          <td>{{ pedido.data_devolucao_prevista|date:"d/m/Y" }}</td>
-          <td>
+          <td data-label="Solicitante">{{ pedido.solicitante.get_full_name|default:pedido.solicitante.username }}</td>
+          <td data-label="Equipamento">{{ pedido.equipamento }}</td>
+          <td data-label="Retirada">{{ pedido.data_retirada_prevista|date:"d/m/Y" }}</td>
+          <td data-label="Devolução">{{ pedido.data_devolucao_prevista|date:"d/m/Y" }}</td>
+          <td data-label="Decisão">
             <form method="post" action="{% url 'aprovar_pedido' pedido.pk %}">
               {% csrf_token %}<button type="submit">Aprovar</button>
             </form>
             <form method="post" action="{% url 'negar_pedido' pedido.pk %}">
-              {% csrf_token %}<button type="submit">Negar</button>
+              {% csrf_token %}<button type="submit" class="perigo">Negar</button>
             </form>
           </td>
         </tr>

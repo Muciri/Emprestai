@@ -9,8 +9,8 @@
   {% endif %}
   <form method="post">
     {% csrf_token %}
-    {{ form.as_p }}
+    {{ form }}
     <button type="submit">Salvar</button>
-    <a href="{% url 'categorias' %}">Voltar</a>
+    <a class="secundario" href="{% url 'categorias' %}">Voltar</a>
   </form>
 {% endblock %}
