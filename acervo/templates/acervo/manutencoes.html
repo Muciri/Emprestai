@@ -11,12 +11,12 @@
     <tbody>
       {% for manutencao in manutencoes %}
         <tr>
-          <td>{{ manutencao.equipamento }}</td>
-          <td>{{ manutencao.motivo }}</td>
-          <td>{{ manutencao.data_inicio|date:"d/m/Y H:i" }}</td>
-          <td>{{ manutencao.data_fim|date:"d/m/Y H:i"|default:"-" }}</td>
-          <td>{% if manutencao.data_fim %}Encerrada{% else %}Em aberto{% endif %}</td>
-          <td>
+          <td data-label="Equipamento">{{ manutencao.equipamento }}</td>
+          <td data-label="Motivo">{{ manutencao.motivo }}</td>
+          <td data-label="Início">{{ manutencao.data_inicio|date:"d/m/Y H:i" }}</td>
+          <td data-label="Liberação">{{ manutencao.data_fim|date:"d/m/Y H:i"|default:"-" }}</td>
+          <td data-label="Situação">{% if manutencao.data_fim %}Encerrada{% else %}Em aberto{% endif %}</td>
+          <td data-label="Ação">
             {% if not manutencao.data_fim %}
               <form method="post" action="{% url 'liberar_manutencao' manutencao.pk %}">
                 {% csrf_token %}<button type="submit">Liberar equipamento</button>
@@ -32,7 +32,7 @@
   </table>
 
   <h2>Enviar equipamento para manutenção</h2>
-  <ul>
+  <ul role="list">
     {% for equipamento in equipamentos %}
       <li>
         {{ equipamento }}

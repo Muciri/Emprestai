@@ -6,8 +6,8 @@
   <h1>Enviar {{ equipamento }} para manutenção</h1>
   <form method="post">
     {% csrf_token %}
-    {{ form.as_p }}
+    {{ form }}
     <button type="submit">Registrar manutenção</button>
-    <a href="{% url 'manutencoes' %}">Voltar</a>
+    <a class="secundario" href="{% url 'manutencoes' %}">Voltar</a>
   </form>
 {% endblock %}

@@ -7,8 +7,8 @@
   <p>{{ emprestimo.equipamento }} devolvido por {{ emprestimo.solicitante }}.</p>
   <form method="post">
     {% csrf_token %}
-    {{ form.as_p }}
+    {{ form }}
     <button type="submit">Confirmar devolução</button>
-    <a href="{% url 'emprestimos_em_andamento' %}">Voltar</a>
+    <a class="secundario" href="{% url 'emprestimos_em_andamento' %}">Voltar</a>
   </form>
 {% endblock %}

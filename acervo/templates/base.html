@@ -1,51 +1,58 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block titulo %}Emprestaí{% endblock %}</title>
-  <style>
-    .atrasado { color: #b3261e; font-weight: bold; }
-  </style>
+  <link rel="stylesheet" href="{% static 'acervo/estilo.css' %}">
 </head>
-<body>
+<body class="{% block classe_body %}{% endblock %}">
+  <a class="pular" href="#conteudo">Ir para o conteúdo</a>
+
+  {% block cabecalho %}
   <header>
-    <a href="{% url 'inicio' %}">Emprestaí</a>
+    <a class="marca" href="{% url 'inicio' %}">Emprestaí</a>
     {% if user.is_authenticated %}
-      <nav>
-        <a href="{% url 'inicio' %}">Início</a>
+      {% with pagina=request.resolver_match.url_name %}
+      <nav aria-label="Menu principal">
+        <a href="{% url 'inicio' %}"{% if pagina == 'inicio' %} aria-current="page"{% endif %}>Início</a>
         {% if user.tipo == user.Tipo.SOLICITANTE %}
-          <a href="{% url 'disponiveis' %}">Equipamentos disponíveis</a>
-          <a href="{% url 'meus_emprestimos' %}">Meus empréstimos</a>
+          <a href="{% url 'disponiveis' %}"{% if pagina == 'disponiveis' %} aria-current="page"{% endif %}>Equipamentos disponíveis</a>
+          <a href="{% url 'meus_emprestimos' %}"{% if pagina == 'meus_emprestimos' %} aria-current="page"{% endif %}>Meus empréstimos</a>
         {% endif %}
         {% if user.tipo == user.Tipo.GESTOR %}
-          <a href="{% url 'pedidos_pendentes' %}">Pedidos pendentes</a>
-          <a href="{% url 'emprestimos_aprovados' %}">Entregas</a>
-          <a href="{% url 'manutencoes' %}">Manutenção</a>
-          <a href="{% url 'emprestimos_em_andamento' %}">Devoluções</a>
+          <a href="{% url 'pedidos_pendentes' %}"{% if pagina == 'pedidos_pendentes' %} aria-current="page"{% endif %}>Pedidos pendentes</a>
+          <a href="{% url 'emprestimos_aprovados' %}"{% if pagina == 'emprestimos_aprovados' %} aria-current="page"{% endif %}>Entregas</a>
+          <a href="{% url 'manutencoes' %}"{% if pagina == 'manutencoes' %} aria-current="page"{% endif %}>Manutenção</a>
+          <a href="{% url 'emprestimos_em_andamento' %}"{% if pagina == 'emprestimos_em_andamento' %} aria-current="page"{% endif %}>Devoluções</a>
         {% endif %}
         {% if user.tipo == user.Tipo.ADMINISTRADOR %}
-          <a href="{% url 'categorias' %}">Categorias</a>
-          <a href="{% url 'relatorio' %}">Relatório</a>
+          <a href="{% url 'categorias' %}"{% if pagina == 'categorias' %} aria-current="page"{% endif %}>Categorias</a>
+          <a href="{% url 'relatorio' %}"{% if pagina == 'relatorio' %} aria-current="page"{% endif %}>Relatório</a>
         {% endif %}
       </nav>
-      <span>{{ user.get_full_name|default:user.username }} ({{ user.get_tipo_display }})</span>
+      {% endwith %}
+      <span class="usuario">{{ user.get_full_name|default:user.username }} ({{ user.get_tipo_display }})</span>
       <form method="post" action="{% url 'sair' %}">
         {% csrf_token %}
-        <button type="submit">Sair</button>
+        <button type="submit" class="secundario">Sair</button>
       </form>
     {% endif %}
   </header>
+  {% endblock %}
 
-  {% if messages %}
-    <ul>
-      {% for mensagem in messages %}
-        <li class="{{ mensagem.tags }}">{{ mensagem }}</li>
-      {% endfor %}
-    </ul>
-  {% endif %}
+  <main id="conteudo">
+    {% if messages %}
+      <div class="mensagens" role="status">
+        <ul role="list">
+          {% for mensagem in messages %}
+            <li class="{{ mensagem.tags }}">{{ mensagem }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
 
-  <main>
     {% block conteudo %}{% endblock %}
   </main>
 </body>

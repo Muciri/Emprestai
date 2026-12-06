@@ -4,8 +4,8 @@
 
 {% block conteudo %}
   <h1>Equipamentos disponíveis</h1>
-  <form method="get">
-    {{ form.as_p }}
+  <form method="get" class="filtro">
+    {{ form }}
     <button type="submit">Consultar</button>
   </form>
 
@@ -25,11 +25,11 @@
         <tbody>
           {% for equipamento in equipamentos %}
             <tr>
-              <td>{{ equipamento.nome }}</td>
-              <td>{{ equipamento.codigo_patrimonio }}</td>
-              <td>{{ equipamento.categoria }}</td>
-              <td>{{ equipamento.categoria.prazo_maximo_dias }} dia{{ equipamento.categoria.prazo_maximo_dias|pluralize }}</td>
-              <td><a href="{% url 'pedir' equipamento.pk %}?retirada={{ retirada|date:'Y-m-d' }}&amp;devolucao={{ devolucao|date:'Y-m-d' }}">Pedir</a></td>
+              <td data-label="Equipamento">{{ equipamento.nome }}</td>
+              <td data-label="Patrimônio">{{ equipamento.codigo_patrimonio }}</td>
+              <td data-label="Categoria">{{ equipamento.categoria }}</td>
+              <td data-label="Prazo máximo">{{ equipamento.categoria.prazo_maximo_dias }} dia{{ equipamento.categoria.prazo_maximo_dias|pluralize }}</td>
+              <td data-label=""><a href="{% url 'pedir' equipamento.pk %}?retirada={{ retirada|date:'Y-m-d' }}&amp;devolucao={{ devolucao|date:'Y-m-d' }}">Pedir</a></td>
             </tr>
           {% empty %}
             <tr><td colspan="5">Nenhum equipamento disponível nesse período.</td></tr>
