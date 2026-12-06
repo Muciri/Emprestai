@@ -410,6 +410,23 @@ textarea {
   resize: vertical;
 }
 
+/* O Safari ignora altura e espaçamento no select nativo. Sem a aparência nativa ele
+   fica igual aos outros campos, e a setinha é desenhada aqui, num SVG embutido */
+select {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 2.75rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2316233d' stroke-width='2'/%3E%3C/svg%3E");
+  background-position: right var(--espaco-3) center;
+  background-repeat: no-repeat;
+  background-size: 0.75rem 0.5rem;
+}
+
+/* No Safari o campo de data fica 2px mais alto que os outros campos */
+input[type="date"] {
+  height: var(--alvo);
+}
+
 input[aria-invalid="true"],
 select[aria-invalid="true"],
 textarea[aria-invalid="true"] {
