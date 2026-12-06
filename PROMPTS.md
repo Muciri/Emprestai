@@ -402,7 +402,7 @@ Prompt:
 > 6. Acrescente uma entrada no fim do PROMPTS.md com o título "## 2026-12-05 - Francisco - Claude Code - ajuste do estilo no celular", este pedido em texto puro, cada linha começando com "> ", e a linha "Resultado:" vazia. Não altere nenhuma entrada antiga, inclusive o Resultado da entrada do estilo das telas. Linha em branco antes do título e antes de "Resultado:", quebras LF e quebra de linha no fim. Mostre git diff -- PROMPTS.md.
 > 7. Não use travessão nem traço médio. Não faça commit nem push. No fim, explique o que mudou em cada arquivo, qual teste quebra se alguém apagar um data-label e o que não foi verificado.
 
-Resultado: Resultado: aceito com ajustes: os cartões resolveram as ações escondidas a 320px, mas a conferência extra em 640px e 768px achou ações escondidas e rolagem lateral em manutenções, corrigidas na entrada seguinte (largura dos cartões). Dois testes de meus empréstimos passaram a procurar a célula pelo data-label, e um teste novo confere que cada data-label bate com o cabeçalho da coluna.
+Resultado: aceito com ajustes: os cartões resolveram as ações escondidas a 320px, mas a conferência extra em 640px e 768px achou ações escondidas e rolagem lateral em manutenções, corrigidas na entrada seguinte (largura dos cartões). Dois testes de meus empréstimos passaram a procurar a célula pelo data-label, e um teste novo confere que cada data-label bate com o cabeçalho da coluna.
 
 ## 2026-12-05 - Francisco - Claude Code - largura dos cartões
 
@@ -418,7 +418,7 @@ Prompt:
 > 5. Acrescente uma entrada no fim do PROMPTS.md com o título "## 2026-12-05 - Francisco - Claude Code - largura dos cartões", este pedido em texto puro, cada linha começando com "> ", e a linha "Resultado:" vazia. Não altere nenhuma entrada antiga, inclusive os Resultados já preenchidos. Linha em branco antes do título e antes de "Resultado:", quebras LF e quebra de linha no fim. Mostre git diff -- PROMPTS.md.
 > 6. Não use travessão nem traço médio. Não faça commit nem push. No fim, explique o que mudou em cada arquivo e o que não foi verificado.
 
-Resultado: Resultado: aceito como veio: os cartões passaram a valer até 899px e a tabela volta a partir de 900px. Nas dez telas e nove larguras conferidas no Chrome, nenhuma página rolou para o lado nem escondeu ação. A tabela de manutenções cabe justa a 900px com os dados de demonstração. Não testado em celular real, no Safari nem com leitor de tela.
+Resultado: aceito como veio: os cartões passaram a valer até 899px e a tabela volta a partir de 900px. Nas dez telas e nove larguras conferidas no Chrome, nenhuma página rolou para o lado nem escondeu ação. A tabela de manutenções cabe justa a 900px com os dados de demonstração. Não testado com leitor de tela.
 
 ## 2026-12-06 - Francisco - Claude Code - select no Safari
 
@@ -435,4 +435,4 @@ Prompt:
 > 6. No PROMPTS.md, acrescente no fim a entrada "## 2026-12-06 - Francisco - Claude Code - select no Safari", com este pedido em texto puro, cada linha começando com "> ", e a linha "Resultado:" vazia. Não altere nenhuma entrada antiga, inclusive os Resultados vazios das entradas do estilo, que eu preencho.
 > 7. Faça push na branch do PR #19, mas não faça merge. Não use travessão nem traço médio. No fim, explique o que mudou e o que não foi verificado.
 
-Resultado:
+Resultado: aceito como veio: o select de categoria usa appearance none e uma setinha desenhada no CSS, e fica com a mesma altura dos outros campos. Conferido no Safari de verdade e no Chrome.
