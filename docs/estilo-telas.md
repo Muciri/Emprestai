@@ -35,7 +35,7 @@ Cabeçalho e menu, tabelas, formulários (rótulos, campos, `help_text` e erros 
 
 Mobile first, com media queries `min-width`, de 320px a 1024px.
 
-- Sem rolagem horizontal da página a 320px. As tabelas rolam dentro delas (`display: block; overflow-x: auto`).
+- Sem rolagem horizontal da página a 320px. Até 899px, cada linha das tabelas vira um cartão: o `thead` fica escondido só visualmente, cada célula mostra o nome da coluna (`data-label`) antes do valor e os botões e links de ação ficam visíveis sem rolar para o lado. A partir de 900px, volta a ser tabela.
 - Alvos de toque de pelo menos 44px de altura e largura, com pelo menos 8px entre alvos vizinhos.
 - Campos com `font-size` de pelo menos 16px e largura total, para o iOS não dar zoom ao focar.
 - Formulários em uma coluna. No estreito, o botão primário ocupa a largura toda.
