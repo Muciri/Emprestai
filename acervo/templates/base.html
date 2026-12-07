@@ -26,6 +26,7 @@
           <a href="{% url 'emprestimos_aprovados' %}"{% if pagina == 'emprestimos_aprovados' %} aria-current="page"{% endif %}>Entregas</a>
           <a href="{% url 'manutencoes' %}"{% if pagina == 'manutencoes' %} aria-current="page"{% endif %}>Manutenção</a>
           <a href="{% url 'emprestimos_em_andamento' %}"{% if pagina == 'emprestimos_em_andamento' %} aria-current="page"{% endif %}>Devoluções</a>
+          <a href="{% url 'equipamentos' %}"{% if pagina == 'equipamentos' %} aria-current="page"{% endif %}>Equipamentos</a>
         {% endif %}
         {% if user.tipo == user.Tipo.ADMINISTRADOR %}
           <a href="{% url 'categorias' %}"{% if pagina == 'categorias' %} aria-current="page"{% endif %}>Categorias</a>

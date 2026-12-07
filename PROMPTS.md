@@ -476,6 +476,55 @@ Prompt:
 
 Resultado: aceito como veio: o Início mostra, para cada perfil, cartões de resumo com números e atalhos, reaproveitando as consultas existentes e sem criar regra, model nem migração. O assistente conferiu as quatro contas de demonstração a 320px, 390px, 900px e 1024px no Chrome e no WebKit. Decisões dele que mantive: "Pedir um equipamento" é um formulário GET para respeitar a regra de que link não parece botão, e o administrador também tem destaque de atraso. Não testado no Safari de verdade, no Firefox nem com leitor de tela.
 
+## 2026-12-06 - Francisco - Claude Code - cadastro de equipamentos e busca na manutencao
+
+Prompt:
+> Cadastro de equipamentos pelo gestor do acervo e busca na manutenção. Siga o AGENTS.md e, nas telas, as regras de estilo do docs/estilo-telas.md. Trabalhe na branch feat/cadastro-equipamentos, criada a partir de origin/main atualizada (git fetch origin).
+>
+> Problema: hoje os equipamentos só entram pela carga de demonstração. O docs/plano.md, em Cuidados, diz que o gestor precisa cadastrar equipamentos sem ser superusuário. O cadastro é por unidade: cada equipamento físico é um registro com o seu código de patrimônio.
+>
+> 1. Telas, só para o gestor do acervo, com o decorador perfil como nas outras telas dele:
+>    - /equipamentos/ (nome "equipamentos"): tabela com Código de patrimônio, Nome, Categoria e Situação ("Ativo" ou "Fora de uso"), em ordem de categoria e código, com o link "Novo equipamento" acima e o link "Editar" em cada linha. Cada td com data-label igual ao th e a linha vazia "Nenhum equipamento cadastrado." com colspan.
+>    - /equipamentos/novo/ (nome "equipamento_novo") e /equipamentos/<pk>/ (nome "equipamento_editar"): uma view só, no mesmo formato de categoria_form, com a mensagem "Equipamento {equipamento} salvo." e volta para a lista.
+>    - "Equipamentos" no menu do gestor, depois de Devoluções, com aria-current como os outros links.
+> 2. EquipamentoForm em acervo/forms.py, um ModelForm com nome, codigo_patrimonio, categoria e fora_de_uso. Rótulos "Nome", "Código de patrimônio", "Categoria" e "Fora de uso", com as categorias em ordem alfabética. Texto de ajuda em fora_de_uso: "Equipamento fora de uso não aparece como disponível e não pode ser pedido nem entregue." Código repetido é recusado com a mensagem "Já existe um equipamento com este código de patrimônio.", porque a mensagem padrão do Django usaria o nome do campo do model.
+> 3. Não crie regra de negócio nova nem mude models e migrations. Sem exclusão: equipamento com empréstimos ou manutenções não pode ser apagado (PROTECT), e para tirar um item de circulação o gestor marca "Fora de uso", que já faz o pedido e a entrega serem recusados.
+> 4. No estilo.css, o checkbox de "Fora de uso" não pode herdar a largura total e a altura dos outros campos: caixa ao lado do rótulo, área clicável de pelo menos 44px de altura e o mesmo :focus-visible. Mude só o necessário para o checkbox.
+> 5. Testes:
+>    - acervo/tests/integration/test_equipamentos.py: o gestor vê a lista, cria um equipamento e edita outro, conferindo a mensagem e o banco; código repetido é recusado na tela, com a mensagem e sem registro novo no banco, e o mesmo código é aceito ao editar o próprio equipamento; solicitante e administrador recebem 403 no GET e no POST, sem mudança no banco; quem não entrou vai para o login; o equipamento novo aparece em Equipamentos disponíveis para o solicitante, e o marcado como fora de uso some de lá.
+>    - Em acervo/tests/unit/test_forms.py, o EquipamentoForm recusa código repetido com a mensagem acima.
+>    - Acrescente /equipamentos/ às páginas de CartoesNoCelularTests em acervo/tests/integration/test_estilo.py.
+> 6. No README, acrescente na tabela "Telas por perfil" a linha do gestor com /equipamentos/ e, na coluna História, "Cadastro de apoio". Não mude as dez histórias.
+> 7. Busca na manutenção (história 8), em parte separada do cadastro para poder ir em commit próprio:
+>    - Na tela /manutencoes/, na seção "Enviar equipamento para manutenção", acrescente um formulário GET com class="filtro", o campo "Buscar equipamento" (nome ou código de patrimônio, sem diferenciar maiúsculas de minúsculas) e o botão "Buscar".
+>    - A lista passa a mostrar só equipamentos sem manutenção em aberto e, com busca, só os que combinam. Ponha as consultas novas no EquipamentoQuerySet (por exemplo sem_manutencao_aberta() e busca(texto)), sem mudar models, migrations nem a regra de manutenção: registrar manutenção continua recusando equipamento que já tem uma em aberto.
+>    - Troque a mensagem da lista vazia para "Nenhum equipamento encontrado.", já que agora ela pode ficar vazia pela busca ou porque todos estão em manutenção.
+>    - Testes nos arquivos da história 8, acervo/tests/unit/test_manutencao.py e acervo/tests/integration/test_manutencao.py: busca por nome e por código, com maiúsculas e minúsculas; equipamento com manutenção em aberto não aparece e volta a aparecer depois de liberado; busca sem resultado mostra a mensagem; solicitante e administrador continuam com 403 e o banco não muda.
+> 8. Cabeçalho a 1024px: o nome do usuário e o botão Sair ficam juntos, e o Sair nunca cai sozinho para a segunda linha, tanto para o solicitante quanto para o gestor com o link novo no menu. Só CSS, o mínimo necessário.
+> 9. Confira no navegador, com os dados de demonstração, em 320px, 900px e 1024px, no Chrome e no WebKit: a lista de equipamentos em cartões e em tabela, o erro de código repetido, o checkbox, o menu do gestor com o link novo sem quebrar o cabeçalho, e a busca na manutenção. Diga o que não conseguiu conferir.
+> 10. Rode uv run ruff format ., uv run coverage run manage.py test --shuffle, uv run coverage report e uv run pre-commit run --all-files. Tudo precisa passar e a cobertura precisa continuar acima de 95%.
+> 11. Acrescente no fim do PROMPTS.md a entrada "## 2026-12-06 - Francisco - Claude Code - cadastro de equipamentos e busca na manutencao", com este pedido em texto puro, cada linha começando com "> ", e a linha "Resultado:" vazia. Não altere nenhuma entrada antiga. Linha em branco antes do título e antes de "Resultado:", quebras LF e quebra de linha no fim. Mostre git diff -- PROMPTS.md.
+> 12. Não use travessão nem traço médio. Não faça commit nem push. No fim, explique o que mudou em cada arquivo, qual teste quebra se alguém tirar o perfil do gestor da view e o que não foi verificado.
+
+Resultado: aceito como veio: o gestor cadastra e edita equipamentos em /equipamentos/ (sem exclusão, com "Fora de uso"), a lista de envio para manutenção ganhou busca por nome ou código e o cabeçalho a 1024px mantém o nome e o Sair juntos. Não há regra nem migração nova. O assistente conferiu a 320px, 900px e 1024px no Chrome e no WebKit. Ressalvas que mantive: no SQLite a busca ignora caixa só em letras sem acento, a lista de envio inclui equipamentos fora de uso, e a 320px o Sair fica embaixo do nome. Não testado no Safari de verdade, no Firefox nem com leitor de tela.
+
+## 2026-12-07 - Francisco - Claude Code - botao de novo equipamento e nova categoria
+
+Prompt:
+> Botão de ação principal em Equipamentos e Categorias. Siga o AGENTS.md e o docs/estilo-telas.md. Trabalhe na branch feat/cadastro-equipamentos, que já tem o PR #22 aberto.
+>
+> Problema: em /equipamentos/ e /categorias/, "Novo equipamento" e "Nova categoria" são links de texto soltos acima da tabela e se perdem na tela. Como o docs/estilo-telas.md diz que link nunca parece botão, use o mesmo padrão de "Pedir um equipamento" no Início: um formulário GET com um botão primário.
+>
+> 1. Em acervo/templates/acervo/equipamentos.html e categorias.html, troque o link por um formulário GET com action para equipamento_novo e categoria_nova e o botão "Novo equipamento" e "Nova categoria". O formulário não pode pegar o estilo de cartão de main > form: use uma classe própria e mude no estilo.css só o necessário. No celular o botão ocupa a largura toda e, a partir de 640px, fica do tamanho do texto, alinhado à esquerda acima da tabela.
+> 2. Não mude views, urls, forms nem models.
+> 3. Se algum teste confere esses links, ajuste para conferir o formulário com a action certa e o botão com o texto. Explique cada assertion que mudar.
+> 4. Confira no navegador, com demo_gestor e demo_admin, a 320px, 900px e 1024px, no Chrome e no WebKit: a aparência do botão, o foco do teclado e a ida para o formulário de cadastro. Diga o que não conseguiu conferir.
+> 5. Rode uv run coverage run manage.py test --shuffle, uv run coverage report e uv run pre-commit run --all-files. Tudo precisa passar e a cobertura precisa continuar acima de 95%.
+> 6. Acrescente no fim do PROMPTS.md a entrada "## 2026-12-07 - Francisco - Claude Code - botao de novo equipamento e nova categoria", com este pedido em texto puro, cada linha começando com "> ", e a linha "Resultado:" vazia. Não altere nenhuma entrada antiga. Linha em branco antes do título e antes de "Resultado:", quebras LF e quebra de linha no fim. Mostre git diff -- PROMPTS.md.
+> 7. Não use travessão nem traço médio. Não faça commit nem push. No fim, explique o que mudou em cada arquivo e o que não foi verificado.
+
+Resultado: aceito como veio: "Novo equipamento" e "Nova categoria" viraram botões primários, num formulário GET com classe própria, sem herdar o estilo de cartão dos formulários. Ocupam a largura toda no celular e ficam do tamanho do texto a partir de 640px. Views, urls, forms e models não mudaram.
+
 ## 2026-12-07 - Francisco - Claude Code - inicio do administrador
 
 Prompt:
