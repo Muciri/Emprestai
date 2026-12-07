@@ -475,3 +475,21 @@ Prompt:
 > 9. Não use travessão nem traço médio. Não faça commit nem push. No fim, explique o que mudou em cada arquivo, qual teste quebra se alguém mostrar os números de um perfil para outro e o que não foi verificado.
 
 Resultado: aceito como veio: o Início mostra, para cada perfil, cartões de resumo com números e atalhos, reaproveitando as consultas existentes e sem criar regra, model nem migração. O assistente conferiu as quatro contas de demonstração a 320px, 390px, 900px e 1024px no Chrome e no WebKit. Decisões dele que mantive: "Pedir um equipamento" é um formulário GET para respeitar a regra de que link não parece botão, e o administrador também tem destaque de atraso. Não testado no Safari de verdade, no Firefox nem com leitor de tela.
+
+## 2026-12-07 - Francisco - Claude Code - inicio do administrador
+
+Prompt:
+> Início do administrador. Siga o AGENTS.md e o docs/estilo-telas.md. Trabalhe na branch feat/inicio-administrador, criada a partir de origin/main atualizada (git fetch origin).
+>
+> Problema: no Início do administrador, os links "Categorias" e "Relatório" abaixo do cartão repetem o menu do cabeçalho e não informam nada.
+>
+> 1. Tire a lista de atalhos do administrador do acervo/templates/acervo/inicio.html e as regras de .atalhos do estilo.css, se mais nada as usar.
+> 2. Acrescente ao resumo do administrador, depois de "Empréstimos em atraso", o cartão "Categorias cadastradas", com o número de categorias e link para /categorias/. Use a função cartao que já existe na view inicio. Sem regra de negócio nova e sem mudar models e migrations.
+> 3. Os cartões do solicitante e do gestor não mudam.
+> 4. Em acervo/tests/integration/test_inicio.py, ajuste o teste do administrador para conferir os dois cartões com os números e links certos e que não há mais a lista de atalhos. Os outros testes continuam sem mudar assertions.
+> 5. Confira no navegador com demo_admin a 320px, 900px e 1024px, no Chrome e no WebKit. Diga o que não conseguiu conferir.
+> 6. Rode uv run coverage run manage.py test --shuffle, uv run coverage report e uv run pre-commit run --all-files. Tudo precisa passar e a cobertura precisa continuar acima de 95%.
+> 7. Acrescente no fim do PROMPTS.md a entrada "## 2026-12-07 - Francisco - Claude Code - inicio do administrador", com este pedido em texto puro, cada linha começando com "> ", e a linha "Resultado:" vazia. Não altere nenhuma entrada antiga. Linha em branco antes do título e antes de "Resultado:", quebras LF e quebra de linha no fim. Mostre git diff -- PROMPTS.md.
+> 8. Não use travessão nem traço médio. Não faça commit nem push. No fim, explique o que mudou em cada arquivo, qual teste quebra se a lista de atalhos voltar e o que não foi verificado.
+
+Resultado: aceito como veio: o Início do administrador perdeu os links que repetiam o menu e ganhou o cartão "Categorias cadastradas", ao lado de "Empréstimos em atraso", sem regra nova. O teste do administrador passou a conferir os dois cartões e a ausência da lista de atalhos. O assistente conferiu com demo_admin a 320px, 900px e 1024px no Chrome e no WebKit. Não testado no Safari de verdade, no Firefox nem com leitor de tela.
