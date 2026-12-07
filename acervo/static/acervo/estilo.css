@@ -640,8 +640,7 @@ main > form.acao-principal {
 
 /* Início: um cartão por número, com o rótulo sempre visível */
 
-.cartoes,
-.atalhos {
+.cartoes {
   margin: var(--espaco-4) 0;
   padding: 0;
   list-style: none;
@@ -694,18 +693,6 @@ main > form.acao-principal {
 /* No estreito, o botão ocupa a largura toda, como nos formulários */
 .resumo form button {
   width: 100%;
-}
-
-.atalhos {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--espaco-2) var(--espaco-4);
-}
-
-.atalhos a {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--alvo);
 }
 
 /* A partir de 640px */

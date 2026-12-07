@@ -109,6 +109,7 @@ def inicio(request):
                 "relatorio",
                 atraso=True,
             ),
+            cartao("Categorias cadastradas", Categoria.objects.count(), "categorias"),
         ]
     return render(request, "acervo/inicio.html", {"resumo": resumo})
 

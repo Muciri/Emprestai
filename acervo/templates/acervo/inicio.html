@@ -21,11 +21,6 @@
         <form method="get" action="{% url 'disponiveis' %}">
           <button type="submit">Pedir um equipamento</button>
         </form>
-      {% elif user.tipo == user.Tipo.ADMINISTRADOR %}
-        <ul class="atalhos" role="list">
-          <li><a href="{% url 'categorias' %}">Categorias</a></li>
-          <li><a href="{% url 'relatorio' %}">Relatório</a></li>
-        </ul>
       {% endif %}
     </section>
   {% endif %}

@@ -118,18 +118,23 @@ class InicioTests(TestCase):
         )
         self.assertNotContains(resposta, "Pedir um equipamento")
 
-    def test_administrador_ve_os_atrasos_e_os_atalhos(self):
+    def test_administrador_ve_os_atrasos_e_as_categorias(self):
+        Categoria.objects.create(nome="Drones", prazo_maximo_dias=2, limite_itens=1)
+        Categoria.objects.create(nome="Notebooks", prazo_maximo_dias=5, limite_itens=1)
+
         resposta, cartoes = self.cartoes(self.admin)
 
         self.assertEqual(
-            cartoes, {"Empréstimos em atraso": (2, reverse("relatorio"), True)}
+            cartoes,
+            {
+                "Empréstimos em atraso": (2, reverse("relatorio"), True),
+                "Categorias cadastradas": (3, reverse("categorias"), False),
+            },
         )
-        self.assertContains(
-            resposta, f'<li><a href="{reverse("categorias")}">Categorias</a></li>'
-        )
-        self.assertContains(
-            resposta, f'<li><a href="{reverse("relatorio")}">Relatório</a></li>'
-        )
+        # cada tela aparece só no menu e no cartão, sem a lista de atalhos repetida
+        self.assertNotContains(resposta, 'class="atalhos"')
+        self.assertContains(resposta, f'href="{reverse("categorias")}"', count=2)
+        self.assertContains(resposta, f'href="{reverse("relatorio")}"', count=2)
         self.assertNotContains(resposta, "Pedir um equipamento")
 
     def test_sem_atraso_nao_ha_destaque(self):
