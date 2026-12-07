@@ -542,3 +542,48 @@ Prompt:
 > 8. Não use travessão nem traço médio. Não faça commit nem push. No fim, explique o que mudou em cada arquivo, qual teste quebra se a lista de atalhos voltar e o que não foi verificado.
 
 Resultado: aceito como veio: o Início do administrador perdeu os links que repetiam o menu e ganhou o cartão "Categorias cadastradas", ao lado de "Empréstimos em atraso", sem regra nova. O teste do administrador passou a conferir os dois cartões e a ausência da lista de atalhos. O assistente conferiu com demo_admin a 320px, 900px e 1024px no Chrome e no WebKit. Não testado no Safari de verdade, no Firefox nem com leitor de tela.
+
+## 2026-12-07 - Francisco - Claude Code - readme final e ensaio do clone limpo
+
+Prompt:
+> README final, com ensaio do clone limpo. Siga o AGENTS.md. Antes de tudo, rode gh pr view 23 --json state e confirme que o PR #23 está MERGED. Se não estiver, pare e me avise.
+>
+> 1. Troque para a main e atualize com git pull --ff-only. Apague as branches locais feat/meus-emprestimos-situacao, feat/inicio-por-perfil, feat/cadastro-equipamentos e feat/inicio-administrador só se git branch --merged main confirmar que já entraram. Depois crie a branch docs/readme-final a partir da main.
+>
+> 2. Ensaio do clone limpo, sem alterar nada: pare a stack do projeto com docker compose down, sem -v. Clone https://github.com/Muciri/Emprestai.git numa pasta temporária fora do projeto e, dentro dela, rode docker compose -p emprestai-limpo up --build, sem .env nem ajuste manual. Anote o tempo do build. Confira que as migrações rodam, que os dados de demonstração carregam e que http://localhost:8000/entrar/ abre o login com o CSS. Entre com as quatro contas do README e siga o roteiro da demonstração passo a passo, conferindo cada recusa e o texto de cada mensagem citada. Confira também o Início de cada perfil, Equipamentos e a busca na manutenção do gestor. Anote tudo o que não bater com o README. Depois rode docker compose -p emprestai-limpo down -v e apague a pasta do clone. Se o sistema não subir, pare e me mostre o erro exato, sem corrigir nada.
+>
+> 3. Na branch docs/readme-final, atualize o README para refletir o sistema entregue e cumprir a seção 10 do trabalho:
+> - corrija só o texto do README nos pontos que não bateram no ensaio, nunca o código;
+> - a linha "Cobertura atual" com o número real de uv run coverage report e a data de hoje;
+> - a tabela "Telas por perfil" com as telas atuais: o Início de cada perfil, Equipamentos do gestor como "Cadastro de apoio", a busca na tela de manutenções e "Aprovado, aguardando retirada" em Meus empréstimos;
+> - confira que cada método e arquivo de teste citado na seção Recusas existe;
+> - acrescente uma seção curta "Arquivos de IA e documentos": AGENTS.md e CLAUDE.md (que aponta para o AGENTS.md), o PROMPTS.md com os pedidos e os resultados, e a pasta docs/ com o plano, o estilo das telas, as decisões da etapa 7 e a proposta;
+> - não mude as dez histórias nem os critérios.
+>
+> 4. Confira a seção 10 do trabalho item por item contra o README e me mostre uma tabela com cada item e onde ele está. Confira que os links do README abrem.
+>
+> 5. Rode uv run coverage run manage.py test --shuffle, uv run coverage report e uv run pre-commit run --all-files. Tudo precisa passar e a cobertura precisa continuar acima de 95%. Depois suba de novo a stack do projeto com docker compose up -d.
+>
+> 6. Acrescente no fim do PROMPTS.md a entrada "## 2026-12-07 - Francisco - Claude Code - readme final e ensaio do clone limpo", com este pedido em texto puro, cada linha começando com "> ", e a linha "Resultado:" vazia. Não altere nenhuma entrada antiga. Linha em branco antes do título e antes de "Resultado:", quebras LF e quebra de linha no fim. Mostre git diff -- PROMPTS.md.
+>
+> 7. Não use travessão nem traço médio. Não faça commit nem push. No fim, diga o tempo do build, o que passou e o que falhou no ensaio, o que mudou no README e o que não foi verificado.
+
+Resultado: aceito com ajustes: o ensaio do clone limpo subiu o sistema e confirmou o roteiro, as três recusas e os 403, e o README foi atualizado com as mensagens como aparecem na tela, o passo da entrega antes da devolução na história 7, as telas atuais e a seção de arquivos de IA. O ensaio achou dois problemas, tratados depois: a montagem .:/app falhava no Colima fora da pasta pessoal (entrada seguinte) e a recusa da história 6 dizia "1 itens" (correção do Murilo). O link antigo da proposta respondia 401 sem login. Build sem cache e outra máquina ficaram para o clone limpo do Murilo.
+
+## 2026-12-07 - Francisco - Claude Code - compose sem montar a pasta
+
+Prompt:
+> Ajuste do compose e do README, na branch docs/readme-final, que já tem o README atualizado e a entrada do readme final no PROMPTS.md, sem commit. Siga o AGENTS.md.
+>
+> Problema: com a linha ".:/app" em volumes no docker-compose.yml, quem usa Colima e clona fora da pasta pessoal sobe o web sem código, e ele cai com "Failed to spawn: manage.py". O Dockerfile já copia o código para a imagem.
+>
+> 1. No docker-compose.yml, tire a montagem .:/app do serviço web. Não mude mais nada no compose nem no Dockerfile.
+> 2. No README, em "Como rodar", acrescente uma linha dizendo que o código vai para a imagem no build, então, depois de mudar o código, é preciso rodar docker compose up --build, e que para desenvolver vale uv run manage.py runserver.
+> 3. Se o PR de correção do plural da história 6 já estiver na main (gh pr list --state merged --search "plural"), rode git fetch origin e git merge origin/main, mantendo as entradas do PROMPTS.md na ordem da main, com as minhas por último, e atualize no README a citação da recusa da história 6 para o texto novo. Se não estiver, não faça nada aqui e me avise.
+> 4. Repita o ensaio do clone limpo, agora clonando numa pasta fora da pasta pessoal, como /tmp: docker compose -p emprestai-limpo up --build, conferir /entrar/ com o CSS e a recusa da história 6 com demo_gestor. Depois rode docker compose -p emprestai-limpo down -v, apague a pasta e a imagem emprestai-limpo-web e suba de novo a stack do projeto com docker compose up -d --build. Observação: o clone vem do GitHub, então ainda terá o .:/app; para provar a correção, copie o docker-compose.yml desta branch para o clone antes de subir, e diga que fez isso.
+> 4b. No README, troque o link da proposta aprovada para https://docs.google.com/document/d/11r7xPQoAx7mRZW_5g1-py2ij-CuxdXkIwpx_mqPktQg/edit?usp=sharing e confira com curl que ele não responde 401.
+> 5. Rode uv run coverage run manage.py test --shuffle, uv run coverage report e uv run pre-commit run --all-files.
+> 6. Acrescente no fim do PROMPTS.md a entrada "## 2026-12-07 - Francisco - Claude Code - compose sem montar a pasta", com este pedido em texto puro, cada linha começando com "> ", e a linha "Resultado:" vazia. Não altere nenhuma entrada antiga.
+> 7. Não use travessão nem traço médio. Não faça commit nem push. Diga o que mudou e o resultado do ensaio.
+
+Resultado: aceito como veio: o serviço web deixou de montar a pasta do projeto e passou a usar o código copiado na imagem pelo Dockerfile. O README explica que mudanças de código pedem docker compose up --build e que para desenvolver vale uv run manage.py runserver com SQLite, e passou a apontar para o link da proposta aberto para leitura. Um novo clone em /tmp, com o compose desta branch, subiu com o CSS e mostrou a recusa da história 6. Não testado sem cache, no Docker Desktop nem no Linux.
