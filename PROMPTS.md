@@ -545,7 +545,7 @@ Resultado: aceito como veio: o Início do administrador perdeu os links que repe
 
 ## 2026-12-07 - Murilo - Codex - plural na recusa da historia 6
 
-prompt
+Prompt:
 > Correção do plural na recusa da história 6. Siga o AGENTS.md. Trabalhe na branch fix/plural-limite-itens, criada a partir de origin/main atualizada (git fetch origin).
 >
 > Problema: em Emprestimo.registrar_entrega(), em acervo/models.py, a recusa por limite diz "limite de 1 itens" quando o limite é 1, que é o caso dos dados de demonstração.
