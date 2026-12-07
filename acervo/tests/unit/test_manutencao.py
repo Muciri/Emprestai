@@ -112,3 +112,37 @@ class ManutencaoTests(TestCase):
 
         self.assertEqual(devolucao.manutencao, manutencao)
         self.assertTrue(devolucao.precisa_manutencao)
+
+    def test_sem_manutencao_aberta_tira_so_quem_esta_em_manutencao(self):
+        drone = Equipamento.objects.create(
+            nome="Drone", codigo_patrimonio="DRO-1", categoria=self.camera.categoria
+        )
+        manutencao = Manutencao.abrir(self.camera, "Lente riscada", self.gestor)
+
+        em_aberto = list(Equipamento.objects.sem_manutencao_aberta())
+        manutencao.liberar(self.gestor)
+        liberado = list(Equipamento.objects.sem_manutencao_aberta().order_by("nome"))
+
+        self.assertEqual(em_aberto, [drone])
+        self.assertEqual(liberado, [self.camera, drone])
+
+    def test_busca_por_nome_ou_codigo_sem_diferenciar_maiusculas(self):
+        drone = Equipamento.objects.create(
+            nome="Drone de inspeção",
+            codigo_patrimonio="DRO-1",
+            categoria=self.camera.categoria,
+        )
+        casos = {
+            "drone": [drone],
+            "DRONE DE": [drone],
+            "dro-1": [drone],
+            "câmera": [self.camera],
+            "cam-1": [self.camera],
+            "-1": [self.camera, drone],
+            "projetor": [],
+        }
+        for texto, esperado in casos.items():
+            with self.subTest(texto=texto):
+                encontrados = Equipamento.objects.busca(texto).order_by("nome")
+
+                self.assertEqual(list(encontrados), esperado)

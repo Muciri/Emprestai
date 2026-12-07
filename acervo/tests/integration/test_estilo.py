@@ -106,6 +106,7 @@ class CartoesNoCelularTests(TestCase):
             ("demo_gestor", reverse("emprestimos_em_andamento")),
             ("demo_gestor", reverse("manutencoes")),
             ("demo_gestor", reverse("historico_manutencao", args=[drone.pk])),
+            ("demo_gestor", reverse("equipamentos")),
             ("demo_admin", reverse("categorias")),
             ("demo_admin", reverse("relatorio")),
         ]

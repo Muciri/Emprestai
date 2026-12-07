@@ -173,3 +173,98 @@ class ManutencaoIntegrationTests(TestCase):
         self.assertEqual(resposta.status_code, 405)
         manutencao.refresh_from_db()
         self.assertIsNone(manutencao.data_fim)
+
+
+class BuscaNaManutencaoTests(TestCase):
+    def setUp(self):
+        self.gestor = Usuario.objects.create_user(
+            username="gestor", tipo=Usuario.Tipo.GESTOR
+        )
+        categoria = Categoria.objects.create(
+            nome="Câmeras", prazo_maximo_dias=7, limite_itens=2
+        )
+        self.camera = Equipamento.objects.create(
+            nome="Câmera", codigo_patrimonio="CAM-1", categoria=categoria
+        )
+        self.drone = Equipamento.objects.create(
+            nome="Drone", codigo_patrimonio="DRO-1", categoria=categoria
+        )
+        self.url = reverse("manutencoes")
+
+    def lista(self, busca=None):
+        self.client.force_login(self.gestor)
+        return self.client.get(self.url, {"busca": busca} if busca else {})
+
+    def mostra(self, resposta, equipamento):
+        # o link de registrar só aparece na lista de envio para manutenção
+        link = reverse("registrar_manutencao", args=[equipamento.pk])
+        return link in resposta.content.decode()
+
+    def test_formulario_de_busca(self):
+        resposta = self.lista()
+
+        self.assertContains(
+            resposta, '<form method="get" action="#enviar" class="filtro">'
+        )
+        self.assertContains(resposta, "Buscar equipamento")
+        self.assertTrue(self.mostra(resposta, self.camera))
+        self.assertTrue(self.mostra(resposta, self.drone))
+
+    def test_busca_por_nome_e_por_codigo_sem_diferenciar_maiusculas(self):
+        casos = {
+            "drone": self.drone,
+            "DRONE": self.drone,
+            "dro-1": self.drone,
+            "câmera": self.camera,
+            "Cam-1": self.camera,
+        }
+        for busca, esperado in casos.items():
+            with self.subTest(busca=busca):
+                resposta = self.lista(busca)
+
+                outro = self.camera if esperado == self.drone else self.drone
+                self.assertTrue(self.mostra(resposta, esperado))
+                self.assertFalse(self.mostra(resposta, outro))
+                self.assertContains(resposta, f'value="{busca}"')
+
+    def test_em_manutencao_some_da_lista_e_volta_depois_de_liberado(self):
+        manutencao = Manutencao.abrir(self.camera, "Lente riscada", self.gestor)
+
+        em_aberto = self.lista()
+        manutencao.liberar(self.gestor)
+        liberado = self.lista()
+
+        self.assertFalse(self.mostra(em_aberto, self.camera))
+        self.assertTrue(self.mostra(em_aberto, self.drone))
+        self.assertContains(em_aberto, "Lente riscada")
+        self.assertTrue(self.mostra(liberado, self.camera))
+
+    def test_busca_sem_resultado_mostra_a_mensagem(self):
+        resposta = self.lista("projetor")
+
+        self.assertContains(resposta, "Nenhum equipamento encontrado.")
+        self.assertFalse(self.mostra(resposta, self.camera))
+        self.assertFalse(self.mostra(resposta, self.drone))
+
+    def test_todos_em_manutencao_mostra_a_mensagem(self):
+        Manutencao.abrir(self.camera, "Lente riscada", self.gestor)
+        Manutencao.abrir(self.drone, "Hélice quebrada", self.gestor)
+
+        resposta = self.lista()
+
+        self.assertContains(resposta, "Nenhum equipamento encontrado.")
+
+    def test_outros_perfis_continuam_com_403_e_o_banco_nao_muda(self):
+        solicitante = Usuario.objects.create_user(username="ana")
+        admin = Usuario.objects.create_user(
+            username="adm", tipo=Usuario.Tipo.ADMINISTRADOR
+        )
+        for usuario in (solicitante, admin):
+            with self.subTest(perfil=usuario.tipo):
+                self.client.force_login(usuario)
+
+                resposta = self.client.get(self.url, {"busca": "cam"})
+
+                self.assertEqual(resposta.status_code, 403)
+                self.assertFalse(Manutencao.objects.exists())
+                self.assertEqual(Equipamento.objects.count(), 2)
