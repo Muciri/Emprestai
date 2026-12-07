@@ -31,7 +31,12 @@
     </tbody>
   </table>
 
-  <h2>Enviar equipamento para manutenção</h2>
+  <h2 id="enviar">Enviar equipamento para manutenção</h2>
+  {# o #enviar traz a página de volta a esta seção depois da busca #}
+  <form method="get" action="#enviar" class="filtro">
+    {{ busca }}
+    <button type="submit">Buscar</button>
+  </form>
   <ul role="list">
     {% for equipamento in equipamentos %}
       <li>
@@ -40,7 +45,7 @@
         <a href="{% url 'historico_manutencao' equipamento.pk %}">Histórico</a>
       </li>
     {% empty %}
-      <li>Nenhum equipamento cadastrado.</li>
+      <li>Nenhum equipamento encontrado.</li>
     {% endfor %}
   </ul>
 {% endblock %}

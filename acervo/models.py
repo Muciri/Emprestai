@@ -68,6 +68,15 @@ class EquipamentoQuerySet(models.QuerySet):
             .order_by("-quantidade_emprestimos", "nome", "codigo_patrimonio")
         )
 
+    def sem_manutencao_aberta(self):
+        manutencoes_abertas = Manutencao.objects.filter(data_fim__isnull=True)
+        return self.exclude(pk__in=manutencoes_abertas.values("equipamento"))
+
+    def busca(self, texto):
+        return self.filter(
+            Q(nome__icontains=texto) | Q(codigo_patrimonio__icontains=texto)
+        )
+
 
 class Equipamento(models.Model):
     nome = models.CharField(max_length=150)

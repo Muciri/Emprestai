@@ -3,7 +3,8 @@ from datetime import date
 from django.test import TestCase
 from django.utils import timezone
 
-from acervo.forms import CategoriaForm, DisponiveisForm
+from acervo.forms import CategoriaForm, DisponiveisForm, EquipamentoForm
+from acervo.models import Categoria, Equipamento
 
 
 class CategoriaFormTests(TestCase):
@@ -43,3 +44,47 @@ class DisponiveisFormTests(TestCase):
 
         self.assertFalse(form.is_valid())
         self.assertIn("antes da retirada", str(form.non_field_errors()))
+
+
+class EquipamentoFormTests(TestCase):
+    def setUp(self):
+        self.cameras = Categoria.objects.create(
+            nome="Câmeras", prazo_maximo_dias=7, limite_itens=2
+        )
+        self.camera = Equipamento.objects.create(
+            nome="Câmera", codigo_patrimonio="CAM-1", categoria=self.cameras
+        )
+
+    def dados(self, codigo):
+        return {
+            "nome": "Câmera",
+            "codigo_patrimonio": codigo,
+            "categoria": self.cameras.pk,
+        }
+
+    def test_codigo_novo_e_aceito(self):
+        form = EquipamentoForm(self.dados("CAM-2"))
+
+        self.assertTrue(form.is_valid())
+
+    def test_codigo_repetido_e_recusado_com_a_mensagem(self):
+        form = EquipamentoForm(self.dados("CAM-1"))
+
+        self.assertFalse(form.is_valid())
+        self.assertEqual(
+            form.errors["codigo_patrimonio"],
+            ["Já existe um equipamento com este código de patrimônio."],
+        )
+
+    def test_o_proprio_codigo_e_aceito_ao_editar(self):
+        form = EquipamentoForm(self.dados("CAM-1"), instance=self.camera)
+
+        self.assertTrue(form.is_valid())
+
+    def test_categorias_em_ordem_alfabetica(self):
+        Categoria.objects.create(nome="Drones", prazo_maximo_dias=3, limite_itens=1)
+        Categoria.objects.create(nome="Antenas", prazo_maximo_dias=3, limite_itens=1)
+
+        nomes = [c.nome for c in EquipamentoForm().fields["categoria"].queryset]
+
+        self.assertEqual(nomes, ["Antenas", "Câmeras", "Drones"])

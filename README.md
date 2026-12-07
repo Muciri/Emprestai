@@ -95,6 +95,7 @@ Cada pessoa entra em `/entrar/` e vê no menu só as telas do seu perfil. Uma te
 | Gestor do acervo | Empréstimos aprovados, com registro da entrega | `/emprestimos-aprovados/` | 6 |
 | Gestor do acervo | Empréstimos em andamento, com registro de devolução | `/emprestimos-em-andamento/` | 7 |
 | Gestor do acervo | Manutenções, com registro, liberação e histórico por equipamento | `/manutencoes/` | 8 |
+| Gestor do acervo | Equipamentos, com cadastro, edição e marcação de fora de uso | `/equipamentos/` | Cadastro de apoio |
 | Administrador | Categorias, com o prazo máximo e o limite de itens de cada uma | `/categorias/` | 9 |
 | Administrador | Relatório de atrasos e equipamentos mais usados, com filtros por categoria e período | `/relatorio/` | 10 |
 

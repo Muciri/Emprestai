@@ -427,6 +427,34 @@ input[type="date"] {
   height: var(--alvo);
 }
 
+/* Checkbox: a caixa vem antes do rótulo, e a linha toda do rótulo é área de clique */
+form > div:has(> input[type="checkbox"]) {
+  flex-flow: row wrap;
+  align-items: center;
+  column-gap: var(--espaco-2);
+}
+
+input[type="checkbox"] {
+  order: -1;
+  width: 1.25rem;
+  height: 1.25rem;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--destaque);
+}
+
+form > div:has(> input[type="checkbox"]) > label {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  min-height: var(--alvo);
+}
+
+form > div:has(> input[type="checkbox"]) > .helptext {
+  flex-basis: 100%;
+}
+
 input[aria-invalid="true"],
 select[aria-invalid="true"],
 textarea[aria-invalid="true"] {
@@ -509,6 +537,15 @@ main > form > a.secundario {
   display: flex;
   justify-content: center;
   margin-top: var(--espaco-2);
+}
+
+/* Ação principal da página, como "Novo equipamento": só o botão, sem o cartão dos
+   formulários. A largura segue a regra do botão primário acima. */
+main > form.acao-principal {
+  max-width: none;
+  padding: 0;
+  border: 0;
+  background: none;
 }
 
 /* Login */
@@ -808,18 +845,13 @@ main > form > a.secundario {
   }
 }
 
-/* A partir de 1024px o menu fica ao lado da marca e o usuário vai para a direita */
+/* A partir de 1024px tudo fica numa linha: marca, menu, usuário e Sair. Se faltar
+   espaço, o menu quebra por dentro, e o Sair nunca cai sozinho para baixo */
 @media (min-width: 64rem) {
   header {
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
     padding: var(--espaco-2) var(--espaco-5);
-  }
-
-  header nav {
-    flex: 1 1 auto;
-  }
-
-  .usuario {
-    margin-left: auto;
   }
 }
 
