@@ -51,6 +51,17 @@ class EntregaTests(TestCase):
         self.assertEqual(pedido.status, Emprestimo.Status.APROVADO)
         self.assertIsNone(pedido.data_entrega)
 
+    def test_entrega_recusada_com_limite_de_um_item(self):
+        self.categoria.limite_itens = 1
+        self.categoria.save(update_fields=["limite_itens"])
+        self.emprestimo(status=Emprestimo.Status.EM_ANDAMENTO)
+        pedido = self.emprestimo()
+
+        with self.assertRaisesMessage(
+            ValidationError, "limite de 1 item da categoria Câmeras"
+        ):
+            pedido.registrar_entrega()
+
     def test_entrega_recusada_com_equipamento_em_manutencao(self):
         pedido = self.emprestimo()
         gestor = Usuario.objects.create_user(username="gestor")

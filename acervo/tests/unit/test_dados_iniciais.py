@@ -78,7 +78,7 @@ class DadosIniciaisTests(TestCase):
             equipamento__codigo_patrimonio="NB-003",
             status=Emprestimo.Status.APROVADO,
         )
-        with self.assertRaisesMessage(ValidationError, "limite de 1 itens"):
+        with self.assertRaisesMessage(ValidationError, "limite de 1 item"):
             notebook_aprovado.registrar_entrega()
         notebook_aprovado.refresh_from_db()
         self.assertEqual(notebook_aprovado.status, Emprestimo.Status.APROVADO)

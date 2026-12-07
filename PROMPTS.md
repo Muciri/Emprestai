@@ -542,3 +542,18 @@ Prompt:
 > 8. Não use travessão nem traço médio. Não faça commit nem push. No fim, explique o que mudou em cada arquivo, qual teste quebra se a lista de atalhos voltar e o que não foi verificado.
 
 Resultado: aceito como veio: o Início do administrador perdeu os links que repetiam o menu e ganhou o cartão "Categorias cadastradas", ao lado de "Empréstimos em atraso", sem regra nova. O teste do administrador passou a conferir os dois cartões e a ausência da lista de atalhos. O assistente conferiu com demo_admin a 320px, 900px e 1024px no Chrome e no WebKit. Não testado no Safari de verdade, no Firefox nem com leitor de tela.
+
+## 2026-12-07 - Murilo - Codex - plural na recusa da historia 6
+
+prompt
+> Correção do plural na recusa da história 6. Siga o AGENTS.md. Trabalhe na branch fix/plural-limite-itens, criada a partir de origin/main atualizada (git fetch origin).
+>
+> Problema: em Emprestimo.registrar_entrega(), em acervo/models.py, a recusa por limite diz "limite de 1 itens" quando o limite é 1, que é o caso dos dados de demonstração.
+>
+> 1. Use "item" quando o limite for 1 e "itens" nos outros casos. Não mude mais nada na mensagem nem na regra.
+> 2. Ajuste acervo/tests/unit/test_dados_iniciais.py, que hoje espera "limite de 1 itens", e acrescente em acervo/tests/unit/test_entrega.py um teste com limite 1 que confere "limite de 1 item da categoria". Os testes com limite 2 continuam iguais.
+> 3. Rode uv run coverage run manage.py test --shuffle, uv run coverage report e uv run pre-commit run --all-files. Tudo precisa passar e a cobertura precisa continuar acima de 95%.
+> 4. Acrescente no fim do PROMPTS.md a entrada "## 2026-12-07 - Murilo - Codex - plural na recusa da historia 6", com este pedido em texto puro, cada linha começando com "> ", e a linha "Resultado:" vazia. Não altere nenhuma entrada antiga.
+> 5. Não use travessão nem traço médio. Não faça commit. Explique o que mudou.
+
+Resultado: aceito como veio.

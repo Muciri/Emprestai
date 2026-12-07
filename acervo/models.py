@@ -271,9 +271,10 @@ class Emprestimo(models.Model):
             .count()
         )
         if em_posse >= self.limite_itens_aplicado:
+            unidade = "item" if self.limite_itens_aplicado == 1 else "itens"
             raise ValidationError(
                 f"O solicitante atingiu o limite de {self.limite_itens_aplicado} "
-                f"itens da categoria {self.equipamento.categoria}."
+                f"{unidade} da categoria {self.equipamento.categoria}."
             )
         self.status = self.Status.EM_ANDAMENTO
         self.data_entrega = timezone.now()
