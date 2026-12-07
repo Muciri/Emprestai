@@ -601,6 +601,76 @@ main > form > a.secundario {
   border-left: 3px solid var(--borda);
 }
 
+/* Início: um cartão por número, com o rótulo sempre visível */
+
+.cartoes,
+.atalhos {
+  margin: var(--espaco-4) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cartoes {
+  display: grid;
+  gap: var(--espaco-3);
+}
+
+.cartoes a {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-1);
+  height: 100%;
+  min-height: var(--alvo);
+  padding: var(--espaco-3);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--superficie);
+  color: var(--texto);
+  text-decoration: none;
+}
+
+.resumo-numero {
+  font-family: var(--fonte-titulo);
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+/* O rótulo sublinhado mostra que o cartão é um link */
+.resumo-rotulo {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.cartoes a:hover .resumo-rotulo {
+  text-decoration-thickness: 2px;
+}
+
+/* Atraso: além da cor, faixa lateral, fundo e negrito, como nas tabelas */
+.cartoes .atrasado {
+  border-color: var(--erro);
+  border-left-width: 0.375rem;
+  background: var(--erro-fundo);
+  color: var(--erro);
+}
+
+/* No estreito, o botão ocupa a largura toda, como nos formulários */
+.resumo form button {
+  width: 100%;
+}
+
+.atalhos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2) var(--espaco-4);
+}
+
+.atalhos a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--alvo);
+}
+
 /* A partir de 640px */
 @media (min-width: 40rem) {
   main {
@@ -640,6 +710,15 @@ main > form > a.secundario {
 
   .login-cartao {
     padding: var(--espaco-5);
+  }
+
+  /* Cartões do Início em grade */
+  .cartoes {
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  }
+
+  .resumo form button {
+    width: auto;
   }
 }
 

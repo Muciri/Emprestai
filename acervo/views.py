@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from acervo.forms import (
@@ -31,9 +32,83 @@ def perfil(*tipos):
     return decorador
 
 
+def cartao(rotulo, numero, nome_da_url, atraso=False):
+    # o destaque de atraso só aparece quando há algum atraso
+    return {
+        "rotulo": rotulo,
+        "numero": numero,
+        "url": reverse(nome_da_url),
+        "atrasado": atraso and numero > 0,
+    }
+
+
 @login_required
 def inicio(request):
-    return render(request, "acervo/inicio.html")
+    usuario = request.user
+    Status = Emprestimo.Status
+    resumo = []
+    if usuario.tipo == Usuario.Tipo.SOLICITANTE:
+        meus = usuario.emprestimos.all()
+        resumo = [
+            cartao(
+                "Com você agora",
+                meus.filter(status=Status.EM_ANDAMENTO).count(),
+                "meus_emprestimos",
+            ),
+            cartao(
+                "Em atraso", meus.atrasados().count(), "meus_emprestimos", atraso=True
+            ),
+            cartao(
+                "Aguardando decisão",
+                meus.filter(status=Status.PENDENTE).count(),
+                "meus_emprestimos",
+            ),
+            cartao(
+                "Aprovados, aguardando retirada",
+                meus.filter(status=Status.APROVADO).count(),
+                "meus_emprestimos",
+            ),
+        ]
+    elif usuario.tipo == Usuario.Tipo.GESTOR:
+        emprestimos = Emprestimo.objects.all()
+        resumo = [
+            cartao(
+                "Pedidos pendentes",
+                emprestimos.filter(status=Status.PENDENTE).count(),
+                "pedidos_pendentes",
+            ),
+            cartao(
+                "Entregas a fazer",
+                emprestimos.filter(status=Status.APROVADO).count(),
+                "emprestimos_aprovados",
+            ),
+            cartao(
+                "Devoluções em andamento",
+                emprestimos.filter(status=Status.EM_ANDAMENTO).count(),
+                "emprestimos_em_andamento",
+            ),
+            cartao(
+                "Em atraso",
+                emprestimos.atrasados().count(),
+                "emprestimos_em_andamento",
+                atraso=True,
+            ),
+            cartao(
+                "Equipamentos em manutenção",
+                Manutencao.objects.filter(data_fim__isnull=True).count(),
+                "manutencoes",
+            ),
+        ]
+    elif usuario.tipo == Usuario.Tipo.ADMINISTRADOR:
+        resumo = [
+            cartao(
+                "Empréstimos em atraso",
+                Emprestimo.objects.atrasados().count(),
+                "relatorio",
+                atraso=True,
+            ),
+        ]
+    return render(request, "acervo/inicio.html", {"resumo": resumo})
 
 
 @perfil(Usuario.Tipo.ADMINISTRADOR)
