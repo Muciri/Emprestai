@@ -3,4 +3,30 @@
 {% block conteudo %}
   <h1>Olá, {{ user.get_full_name|default:user.username }}</h1>
   <p>Você entrou como {{ user.get_tipo_display|lower }}.</p>
+
+  {% if resumo %}
+    <section class="resumo" aria-label="Resumo">
+      <ul class="cartoes" role="list">
+        {% for item in resumo %}
+          <li>
+            <a href="{{ item.url }}"{% if item.atrasado %} class="atrasado"{% endif %}>
+              <span class="resumo-numero">{{ item.numero }}</span>
+              <span class="resumo-rotulo">{{ item.rotulo }}</span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+
+      {% if user.tipo == user.Tipo.SOLICITANTE %}
+        <form method="get" action="{% url 'disponiveis' %}">
+          <button type="submit">Pedir um equipamento</button>
+        </form>
+      {% elif user.tipo == user.Tipo.ADMINISTRADOR %}
+        <ul class="atalhos" role="list">
+          <li><a href="{% url 'categorias' %}">Categorias</a></li>
+          <li><a href="{% url 'relatorio' %}">Relatório</a></li>
+        </ul>
+      {% endif %}
+    </section>
+  {% endif %}
 {% endblock %}

@@ -20,7 +20,7 @@
           <td data-label="Equipamento">{{ emprestimo.equipamento }}</td>
           <td data-label="Retirada">{{ emprestimo.data_retirada_prevista|date:"d/m/Y" }}</td>
           <td data-label="Devolução até">{{ emprestimo.data_devolucao_prevista|date:"d/m/Y" }}</td>
-          <td data-label="Situação">{% if emprestimo.atrasado %}Atrasado{% else %}{{ emprestimo.get_status_display }}{% endif %}{% if emprestimo.motivo_recusa %}: {{ emprestimo.motivo_recusa }}{% endif %}</td>
+          <td data-label="Situação">{% if emprestimo.atrasado %}Atrasado{% elif emprestimo.status == emprestimo.Status.APROVADO %}Aprovado, aguardando retirada{% else %}{{ emprestimo.get_status_display }}{% endif %}{% if emprestimo.motivo_recusa %}: {{ emprestimo.motivo_recusa }}{% endif %}</td>
           <td data-label="">
             {% if emprestimo.pode_ser_cancelado %}
               <form method="post" action="{% url 'cancelar' emprestimo.pk %}">

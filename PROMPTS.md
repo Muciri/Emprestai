@@ -437,6 +437,45 @@ Prompt:
 
 Resultado: aceito como veio: o select de categoria usa appearance none e uma setinha desenhada no CSS, e fica com a mesma altura dos outros campos. Conferido no Safari de verdade e no Chrome.
 
+## 2026-12-06 - Francisco - Claude Code - situacao e ordem em Meus emprestimos
+
+Prompt:
+> Ajuste da tela Meus empréstimos (história 3). Siga o AGENTS.md. Trabalhe na branch feat/meus-emprestimos-situacao, criada a partir de origin/main atualizada (git fetch origin).
+>
+> Problema: na tela Meus empréstimos, o status "Aprovado" parece dizer que o solicitante já está com o equipamento, mas significa só que o gestor aceitou e o equipamento está reservado, ainda sem entrega. Além disso, os empréstimos devolvidos aparecem no topo da lista, porque a ordem é pela data do pedido.
+>
+> 1. Em acervo/templates/acervo/meus_emprestimos.html, mostre "Aprovado, aguardando retirada" na coluna Situação quando o status for APROVADO. Mude só esse texto nesse template. Não mude o rótulo do status no model, porque outras telas usam "Aprovado".
+> 2. Em acervo/views.py, na view meus_emprestimos, ordene por data de retirada prevista decrescente e, para desempatar, por pk decrescente. Não mude mais nada na view.
+> 3. Testes em acervo/tests/integration/test_meus_emprestimos.py, que é o arquivo da história 3: um teste que confere o texto "Aprovado, aguardando retirada" para um pedido aprovado e que os outros status continuam com o texto de antes, e um teste que cria empréstimos com datas de retirada diferentes e confere a ordem da lista. Os testes existentes devem continuar passando sem mudar assertions. Se precisar mudar algum, explique o motivo.
+> 4. Rode uv run coverage run manage.py test --shuffle, uv run coverage report e uv run pre-commit run --all-files. Tudo precisa passar e a cobertura precisa continuar acima de 95%.
+> 5. Se conseguir abrir um navegador, entre como demo_solicitante, abra /meus-emprestimos/ a 390px e a 1024px e confira o texto novo, a ordem e o destaque de atraso. Se não conseguir, diga que não conferiu.
+> 6. Acrescente uma entrada no fim do PROMPTS.md com o título "## 2026-12-06 - Francisco - Claude Code - situacao e ordem em Meus emprestimos", este pedido em texto puro, cada linha começando com "> ", e a linha "Resultado:" vazia, para eu preencher. Não altere nenhuma entrada antiga. Linha em branco antes do título e antes de "Resultado:", quebras LF e quebra de linha no fim. Mostre git diff -- PROMPTS.md.
+> 7. Não use travessão nem traço médio. Não faça commit nem push. No fim, explique o que mudou em cada arquivo, qual teste quebra se alguém voltar a ordenar pela data do pedido e o que não foi verificado.
+
+Resultado: aceito como veio: o status Aprovado aparece como "Aprovado, aguardando retirada" só em Meus empréstimos, e a lista passou a ordenar pela data de retirada, com desempate pelo pk. O assistente conferiu no Chrome e no WebKit a 390px e a 1024px. Ficaram de fora: um atrasado antigo pode aparecer abaixo de pedidos mais recentes, e o Sair quebra de linha a 1024px para o solicitante, o que já acontecia antes.
+  
+## 2026-12-06 - Francisco - Claude Code - inicio por perfil
+
+Prompt:
+> Início com resumo por perfil. Siga o AGENTS.md e, nas telas, o docs/estilo-telas.md. Trabalhe na branch feat/inicio-por-perfil, criada a partir de origin/main atualizada (git fetch origin).
+>
+> Problema: o Início só mostra a saudação e é a primeira tela depois do login. Ele deve mostrar, para cada perfil, um resumo do que precisa de atenção, com atalhos para as telas que já existem.
+>
+> 1. Em acervo/templates/acervo/inicio.html e na view inicio, mantenha a saudação "Olá, ..." e a frase "Você entrou como ..." exatamente como estão e acrescente, por perfil:
+>    - Solicitante: "Com você agora" (empréstimos em andamento), "Em atraso" (com a classe atrasado quando maior que zero), "Aguardando decisão" (pendentes) e "Aprovados, aguardando retirada" (aprovados), cada número com link para /meus-emprestimos/, e o botão "Pedir um equipamento" para /disponiveis/. Só contam os empréstimos do próprio usuário.
+>    - Gestor: "Pedidos pendentes" (link para pedidos_pendentes), "Entregas a fazer" (aprovados, link para emprestimos_aprovados), "Devoluções em andamento" (link para emprestimos_em_andamento), "Em atraso" (com destaque quando maior que zero, link para emprestimos_em_andamento) e "Equipamentos em manutenção" (manutenções em aberto, link para manutencoes).
+>    - Administrador: "Empréstimos em atraso" (link para relatorio) e os atalhos "Categorias" e "Relatório".
+> 2. Reaproveite as consultas que já existem, como Emprestimo.objects.atrasados(). Se precisar de consulta nova, ponha no queryset do model, sem regra de negócio nova e sem mudar models e migrations. Não mude as outras telas.
+> 3. No estilo.css, siga o docs/estilo-telas.md: cartões de resumo em uma coluna no celular e em grade a partir de 640px, número grande, rótulo visível, alvos de pelo menos 44px, contraste de pelo menos 4,5:1 e nenhum estado só pela cor. Mude só o necessário.
+> 4. Testes em acervo/tests/integration/test_inicio.py: para cada perfil, os números certos com dados criados no teste (inclusive o atraso), os links certos, a ausência dos números de outro perfil e de empréstimos de outro solicitante, o destaque de atraso só quando há atraso, e quem não entrou vai para o login. Se criar consulta nova no model, teste unitário dela. O test_base.py deve continuar passando sem mudança.
+> 5. Não altere o README, eu atualizo no fim.
+> 6. Confira no navegador, com as contas demo_solicitante, demo_atrasado, demo_gestor e demo_admin, a 320px, 390px, 900px e 1024px, no Chrome e no WebKit se tiver. Diga o que não conseguiu conferir.
+> 7. Rode uv run ruff format ., uv run coverage run manage.py test --shuffle, uv run coverage report e uv run pre-commit run --all-files. Tudo precisa passar e a cobertura precisa continuar acima de 95%.
+> 8. Acrescente no fim do PROMPTS.md a entrada "## 2026-12-06 - Francisco - Claude Code - inicio por perfil", com este pedido em texto puro, cada linha começando com "> ", e a linha "Resultado:" vazia. Não altere nenhuma entrada antiga. Linha em branco antes do título e antes de "Resultado:", quebras LF e quebra de linha no fim. Mostre git diff -- PROMPTS.md.
+> 9. Não use travessão nem traço médio. Não faça commit nem push. No fim, explique o que mudou em cada arquivo, qual teste quebra se alguém mostrar os números de um perfil para outro e o que não foi verificado.
+
+Resultado: aceito como veio: o Início mostra, para cada perfil, cartões de resumo com números e atalhos, reaproveitando as consultas existentes e sem criar regra, model nem migração. O assistente conferiu as quatro contas de demonstração a 320px, 390px, 900px e 1024px no Chrome e no WebKit. Decisões dele que mantive: "Pedir um equipamento" é um formulário GET para respeitar a regra de que link não parece botão, e o administrador também tem destaque de atraso. Não testado no Safari de verdade, no Firefox nem com leitor de tela.
+
 ## 2026-12-06 - Francisco - Claude Code - cadastro de equipamentos e busca na manutencao
 
 Prompt:
