@@ -39,6 +39,12 @@ class CategoriasTests(TestCase):
         self.assertContains(resposta, "Câmeras")
         self.assertContains(resposta, "7 dias")
         self.assertContains(resposta, "2 itens")
+        self.assertContains(
+            resposta,
+            f'<form method="get" action="{reverse("categoria_nova")}" '
+            'class="acao-principal"><button type="submit">Nova categoria</button></form>',
+            html=True,
+        )
 
     def test_administrador_cria_categoria(self):
         self.client.force_login(self.admin)

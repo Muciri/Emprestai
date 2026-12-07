@@ -4,7 +4,9 @@
 
 {% block conteudo %}
   <h1>Categorias</h1>
-  <p><a href="{% url 'categoria_nova' %}">Nova categoria</a></p>
+  <form method="get" action="{% url 'categoria_nova' %}" class="acao-principal">
+    <button type="submit">Nova categoria</button>
+  </form>
   <table>
     <thead>
       <tr>

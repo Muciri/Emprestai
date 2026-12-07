@@ -539,6 +539,15 @@ main > form > a.secundario {
   margin-top: var(--espaco-2);
 }
 
+/* Ação principal da página, como "Novo equipamento": só o botão, sem o cartão dos
+   formulários. A largura segue a regra do botão primário acima. */
+main > form.acao-principal {
+  max-width: none;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
 /* Login */
 
 .pagina-login main {

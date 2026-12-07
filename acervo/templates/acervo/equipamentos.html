@@ -4,7 +4,9 @@
 
 {% block conteudo %}
   <h1>Equipamentos</h1>
-  <p><a href="{% url 'equipamento_novo' %}">Novo equipamento</a></p>
+  <form method="get" action="{% url 'equipamento_novo' %}" class="acao-principal">
+    <button type="submit">Novo equipamento</button>
+  </form>
   <table>
     <thead>
       <tr>

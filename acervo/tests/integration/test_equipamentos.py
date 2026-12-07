@@ -60,7 +60,12 @@ class EquipamentosTests(TestCase):
         self.assertEqual(codigos, ["CAM-1", "CAM-2", "DRO-1"])
         self.assertContains(resposta, '<td data-label="Situação">Fora de uso</td>')
         self.assertContains(resposta, '<td data-label="Situação">Ativo</td>', count=2)
-        self.assertContains(resposta, f'href="{self.novo}">Novo equipamento</a>')
+        self.assertContains(
+            resposta,
+            f'<form method="get" action="{self.novo}" class="acao-principal">'
+            '<button type="submit">Novo equipamento</button></form>',
+            html=True,
+        )
         self.assertContains(resposta, f'href="{self.editar}">Editar</a>')
 
     def test_lista_vazia(self):
