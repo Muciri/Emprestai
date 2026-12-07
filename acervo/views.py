@@ -206,7 +206,7 @@ def pedir(request, pk):
 @perfil(Usuario.Tipo.SOLICITANTE)
 def meus_emprestimos(request):
     emprestimos = request.user.emprestimos.select_related("equipamento").order_by(
-        "-data_solicitacao"
+        "-data_retirada_prevista", "-pk"
     )
     return render(request, "acervo/meus_emprestimos.html", {"emprestimos": emprestimos})
 

@@ -437,6 +437,23 @@ Prompt:
 
 Resultado: aceito como veio: o select de categoria usa appearance none e uma setinha desenhada no CSS, e fica com a mesma altura dos outros campos. Conferido no Safari de verdade e no Chrome.
 
+## 2026-12-06 - Francisco - Claude Code - situacao e ordem em Meus emprestimos
+
+Prompt:
+> Ajuste da tela Meus empréstimos (história 3). Siga o AGENTS.md. Trabalhe na branch feat/meus-emprestimos-situacao, criada a partir de origin/main atualizada (git fetch origin).
+>
+> Problema: na tela Meus empréstimos, o status "Aprovado" parece dizer que o solicitante já está com o equipamento, mas significa só que o gestor aceitou e o equipamento está reservado, ainda sem entrega. Além disso, os empréstimos devolvidos aparecem no topo da lista, porque a ordem é pela data do pedido.
+>
+> 1. Em acervo/templates/acervo/meus_emprestimos.html, mostre "Aprovado, aguardando retirada" na coluna Situação quando o status for APROVADO. Mude só esse texto nesse template. Não mude o rótulo do status no model, porque outras telas usam "Aprovado".
+> 2. Em acervo/views.py, na view meus_emprestimos, ordene por data de retirada prevista decrescente e, para desempatar, por pk decrescente. Não mude mais nada na view.
+> 3. Testes em acervo/tests/integration/test_meus_emprestimos.py, que é o arquivo da história 3: um teste que confere o texto "Aprovado, aguardando retirada" para um pedido aprovado e que os outros status continuam com o texto de antes, e um teste que cria empréstimos com datas de retirada diferentes e confere a ordem da lista. Os testes existentes devem continuar passando sem mudar assertions. Se precisar mudar algum, explique o motivo.
+> 4. Rode uv run coverage run manage.py test --shuffle, uv run coverage report e uv run pre-commit run --all-files. Tudo precisa passar e a cobertura precisa continuar acima de 95%.
+> 5. Se conseguir abrir um navegador, entre como demo_solicitante, abra /meus-emprestimos/ a 390px e a 1024px e confira o texto novo, a ordem e o destaque de atraso. Se não conseguir, diga que não conferiu.
+> 6. Acrescente uma entrada no fim do PROMPTS.md com o título "## 2026-12-06 - Francisco - Claude Code - situacao e ordem em Meus emprestimos", este pedido em texto puro, cada linha começando com "> ", e a linha "Resultado:" vazia, para eu preencher. Não altere nenhuma entrada antiga. Linha em branco antes do título e antes de "Resultado:", quebras LF e quebra de linha no fim. Mostre git diff -- PROMPTS.md.
+> 7. Não use travessão nem traço médio. Não faça commit nem push. No fim, explique o que mudou em cada arquivo, qual teste quebra se alguém voltar a ordenar pela data do pedido e o que não foi verificado.
+
+Resultado: aceito como veio: o status Aprovado aparece como "Aprovado, aguardando retirada" só em Meus empréstimos, e a lista passou a ordenar pela data de retirada, com desempate pelo pk. O assistente conferiu no Chrome e no WebKit a 390px e a 1024px. Ficaram de fora: um atrasado antigo pode aparecer abaixo de pedidos mais recentes, e o Sair quebra de linha a 1024px para o solicitante, o que já acontecia antes.
+  
 ## 2026-12-06 - Francisco - Claude Code - inicio por perfil
 
 Prompt:
