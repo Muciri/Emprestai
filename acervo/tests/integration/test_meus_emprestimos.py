@@ -1,3 +1,4 @@
+import re
 from datetime import timedelta
 
 from django.test import TestCase
@@ -69,6 +70,48 @@ class MeusEmprestimosTests(TestCase):
         )
         self.assertContains(
             resposta, '<td data-label="Situação">Em andamento</td>', count=1
+        )
+
+    def test_aprovado_mostra_que_aguarda_a_retirada(self):
+        for status in Status:
+            self.emprestimo(status)
+        self.client.force_login(self.ana)
+
+        resposta = self.client.get(self.url)
+
+        self.assertContains(
+            resposta,
+            '<td data-label="Situação">Aprovado, aguardando retirada</td>',
+            count=1,
+        )
+        for status in Status:
+            if status != Status.APROVADO:
+                with self.subTest(status=status.label):
+                    self.assertContains(
+                        resposta,
+                        f'<td data-label="Situação">{status.label}</td>',
+                        count=1,
+                    )
+
+    def test_lista_comeca_pela_retirada_mais_recente(self):
+        notebook = Equipamento.objects.create(
+            nome="Notebook", codigo_patrimonio="NB-1", categoria=self.camera.categoria
+        )
+        # como na carga de demonstração: o histórico é criado depois do pedido atual
+        self.emprestimo(Status.PENDENTE, devolucao=self.hoje + timedelta(days=10))
+        passado = self.hoje - timedelta(days=5)
+        self.emprestimo(Status.DEVOLVIDO, self.drone, devolucao=passado)
+        self.emprestimo(Status.DEVOLVIDO, notebook, devolucao=passado)
+        self.client.force_login(self.ana)
+
+        resposta = self.client.get(self.url)
+
+        equipamentos = re.findall(
+            r'<td data-label="Equipamento">(.+?)</td>', resposta.content.decode()
+        )
+        # com a mesma retirada, o pedido mais novo vem primeiro
+        self.assertEqual(
+            equipamentos, ["Câmera (CAM-1)", "Notebook (NB-1)", "Drone (DRO-1)"]
         )
 
     def test_sem_pedidos(self):
