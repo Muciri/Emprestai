@@ -507,3 +507,20 @@ Prompt:
 > 12. Não use travessão nem traço médio. Não faça commit nem push. No fim, explique o que mudou em cada arquivo, qual teste quebra se alguém tirar o perfil do gestor da view e o que não foi verificado.
 
 Resultado: aceito como veio: o gestor cadastra e edita equipamentos em /equipamentos/ (sem exclusão, com "Fora de uso"), a lista de envio para manutenção ganhou busca por nome ou código e o cabeçalho a 1024px mantém o nome e o Sair juntos. Não há regra nem migração nova. O assistente conferiu a 320px, 900px e 1024px no Chrome e no WebKit. Ressalvas que mantive: no SQLite a busca ignora caixa só em letras sem acento, a lista de envio inclui equipamentos fora de uso, e a 320px o Sair fica embaixo do nome. Não testado no Safari de verdade, no Firefox nem com leitor de tela.
+
+## 2026-12-07 - Francisco - Claude Code - botao de novo equipamento e nova categoria
+
+Prompt:
+> Botão de ação principal em Equipamentos e Categorias. Siga o AGENTS.md e o docs/estilo-telas.md. Trabalhe na branch feat/cadastro-equipamentos, que já tem o PR #22 aberto.
+>
+> Problema: em /equipamentos/ e /categorias/, "Novo equipamento" e "Nova categoria" são links de texto soltos acima da tabela e se perdem na tela. Como o docs/estilo-telas.md diz que link nunca parece botão, use o mesmo padrão de "Pedir um equipamento" no Início: um formulário GET com um botão primário.
+>
+> 1. Em acervo/templates/acervo/equipamentos.html e categorias.html, troque o link por um formulário GET com action para equipamento_novo e categoria_nova e o botão "Novo equipamento" e "Nova categoria". O formulário não pode pegar o estilo de cartão de main > form: use uma classe própria e mude no estilo.css só o necessário. No celular o botão ocupa a largura toda e, a partir de 640px, fica do tamanho do texto, alinhado à esquerda acima da tabela.
+> 2. Não mude views, urls, forms nem models.
+> 3. Se algum teste confere esses links, ajuste para conferir o formulário com a action certa e o botão com o texto. Explique cada assertion que mudar.
+> 4. Confira no navegador, com demo_gestor e demo_admin, a 320px, 900px e 1024px, no Chrome e no WebKit: a aparência do botão, o foco do teclado e a ida para o formulário de cadastro. Diga o que não conseguiu conferir.
+> 5. Rode uv run coverage run manage.py test --shuffle, uv run coverage report e uv run pre-commit run --all-files. Tudo precisa passar e a cobertura precisa continuar acima de 95%.
+> 6. Acrescente no fim do PROMPTS.md a entrada "## 2026-12-07 - Francisco - Claude Code - botao de novo equipamento e nova categoria", com este pedido em texto puro, cada linha começando com "> ", e a linha "Resultado:" vazia. Não altere nenhuma entrada antiga. Linha em branco antes do título e antes de "Resultado:", quebras LF e quebra de linha no fim. Mostre git diff -- PROMPTS.md.
+> 7. Não use travessão nem traço médio. Não faça commit nem push. No fim, explique o que mudou em cada arquivo e o que não foi verificado.
+
+Resultado: aceito como veio: "Novo equipamento" e "Nova categoria" viraram botões primários, num formulário GET com classe própria, sem herdar o estilo de cartão dos formulários. Ocupam a largura toda no celular e ficam do tamanho do texto a partir de 640px. Views, urls, forms e models não mudaram.
