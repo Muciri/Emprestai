@@ -7,9 +7,11 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from acervo.forms import (
+    BuscaEquipamentoForm,
     CategoriaForm,
     DevolucaoForm,
     DisponiveisForm,
+    EquipamentoForm,
     ManutencaoForm,
     PedidoForm,
     RelatorioForm,
@@ -78,6 +80,29 @@ def categoria_form(request, pk=None):
         return redirect("categorias")
     return render(
         request, "acervo/categoria_form.html", {"form": form, "categoria": categoria}
+    )
+
+
+@perfil(Usuario.Tipo.GESTOR)
+def equipamentos(request):
+    lista = Equipamento.objects.select_related("categoria").order_by(
+        "categoria__nome", "codigo_patrimonio"
+    )
+    return render(request, "acervo/equipamentos.html", {"equipamentos": lista})
+
+
+@perfil(Usuario.Tipo.GESTOR)
+def equipamento_form(request, pk=None):
+    equipamento = get_object_or_404(Equipamento, pk=pk) if pk else None
+    form = EquipamentoForm(request.POST or None, instance=equipamento)
+    if form.is_valid():
+        form.save()
+        messages.success(request, f"Equipamento {form.instance} salvo.")
+        return redirect("equipamentos")
+    return render(
+        request,
+        "acervo/equipamento_form.html",
+        {"form": form, "equipamento": equipamento},
     )
 
 
@@ -213,13 +238,14 @@ def manutencoes(request):
     registros = Manutencao.objects.select_related("equipamento").order_by(
         "-data_inicio"
     )
+    busca = BuscaEquipamentoForm(request.GET)
+    equipamentos = Equipamento.objects.sem_manutencao_aberta().order_by("nome")
+    if busca.is_valid() and busca.cleaned_data["busca"]:
+        equipamentos = equipamentos.busca(busca.cleaned_data["busca"])
     return render(
         request,
         "acervo/manutencoes.html",
-        {
-            "manutencoes": registros,
-            "equipamentos": Equipamento.objects.order_by("nome"),
-        },
+        {"manutencoes": registros, "equipamentos": equipamentos, "busca": busca},
     )
 
 
